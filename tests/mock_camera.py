@@ -12,6 +12,7 @@ class MockCamera:
         self.usb, self.usb_stuck, self.hang_up_after = 1, usb_stuck, hang_up_after   # hang_up: the tty disappears
         self.lose_enter, self.eq_enters = set(lose_enter), 0                         # n-th Enter of an eq is lost
         self.rnd, self.eqs, self.cmds, self.stat, self.alive = random.Random(seed), [], [], 0, True
+        self.ran = []                                                                # routines started through pmu_off
         self.m, self.s = pty.openpty(); tty.setraw(self.m); tty.setraw(self.s); self.port = os.ttyname(self.s)
         self.t = threading.Thread(target=self.loop, daemon=True); self.t.start()
 
@@ -47,7 +48,7 @@ class MockCamera:
         if not w: return
         if self.hang_up_after is not None and len(self.eqs) >= self.hang_up_after:
             self.alive = False; os.close(self.m); os.close(self.s); return
-        known = w[0] in ("echo", "version", "dq", "eq", "write_ow", "read_ow")
+        known = w[0] in ("echo", "version", "dq", "eq", "write_ow", "read_ow", "pmu_off")
         self.command(w, line)
         if known: self.out("\x1b[0m")                    # 0x11CA58FC0 runs after every recognised command
 
@@ -69,6 +70,7 @@ class MockCamera:
         elif w[0] == "write_ow":
             assert w[1:] == ["9340", "0"], line
             if not self.usb_stuck: self.usb = 0
+        elif w[0] == "pmu_off": self.ran.append(self.mem[0x11F60C2E0])
         elif w[0] == "read_ow": self.out(f"{self.usb:04X}\r\n")
         else: self.out(f"'{w[0]}' is invalid command.\r\n"); return     # _STAT keeps its old value
         self.stat = r

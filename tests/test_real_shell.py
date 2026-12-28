@@ -44,6 +44,21 @@ class RealShell(unittest.TestCase):
     def test_bracket(self): self.cycle("bracket")
     def test_jpegfix(self): self.cycle("jpegfix")
     def test_raw14(self): self.cycle("raw14")
+    def test_raw14auto(self): self.cycle("raw14auto")
+
+    def test_menu(self):
+        """353 writes and four runs of cache code. The emulated console answers at once, so waiting for more output is pointless."""
+        w, c = self.session(); k = s9kit.menu_pack(); said = []; before = {i["addr"]: w.q(i["addr"]) for i in k["items"]}
+        def read(done, timeout):
+            b = ""
+            while w.buf and not (b and done(b)): b += w.read(len(w.buf)).decode("latin1")
+            return b
+        c._read = read
+        with tempfile.TemporaryDirectory() as d: s9kit.menu_load(c, d, said.append)
+        self.assertEqual({i["addr"]: w.q(i["addr"]) for i in k["items"]}, {i["addr"]: i["new"] for i in k["items"]})
+        self.assertEqual((w.q(k["state"]), w.q(k["arm"]), w.q(s9kit.SLOT)), (0, 0x100, s9kit.PMU_OFF)); self.assertEqual(w.lines.count("pmu_off"), 4)
+        s9kit.menu_status(c, said.append); self.assertIn("已装载", said[-1]); s9kit.menu_restore(c, said.append)
+        self.assertEqual({i["addr"]: w.q(i["addr"]) for i in k["items"]}, before); self.assertEqual((w.q(k["arm"]), w.q(s9kit.SLOT)), (0, s9kit.PMU_OFF))
 
     def test_other_model_is_refused(self):
         w, c = self.session(model=b"DC-S5M2\0")

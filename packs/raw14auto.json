@@ -1,0 +1,64 @@
+{
+ "format": "s9kit-1",
+ "id": "raw14auto",
+ "title": "14-bit RAW（连拍除外）",
+ "model": "DC-S9",
+ "fw": "0210",
+ "experimental": true,
+ "note": "除连拍外都用 14-bit 慢速读出（约 52 ms），连拍保持原厂 12-bit 快速读出。所有 RAW 都存成 14-bit 文件，会大一些。装载后切换一次照片风格。",
+ "anchors": [
+  [
+   "11C400000",
+   "540000CD71003C9F"
+  ],
+  [
+   "11CE00000",
+   "000000011E4A21A8"
+  ],
+  [
+   "11D300000",
+   "97C0DAC236080600"
+  ],
+  [
+   "11ED00000",
+   "B9007A9352800020"
+  ]
+ ],
+ "items": [
+  {
+   "name": "still bit depth [3]",
+   "addr": "11E3D0E28",
+   "old": "0000000C0000000E",
+   "new": "0000000E0000000E",
+   "kind": "data"
+  },
+  {
+   "name": "raw output bit size",
+   "addr": "11CC29600",
+   "old": "5280018152800100",
+   "new": "528001C152800100",
+   "kind": "code"
+  },
+  {
+   "name": "selector: w1 = 3",
+   "addr": "11C84E3E8",
+   "old": "2A1703E152800033",
+   "new": "5280006152800033",
+   "kind": "code"
+  },
+  {
+   "name": "selector: w0 = mode >> 8 != 2 ? 3 : 1",
+   "addr": "11C84E3F8",
+   "old": "1A9310007103FC1F",
+   "new": "1A9310207100081F",
+   "kind": "code"
+  },
+  {
+   "name": "selector: w0 = mode >> 8",
+   "addr": "11C84E3F0",
+   "old": "396C46A0F9001BFE",
+   "new": "39400700F9001BFE",
+   "kind": "code"
+  }
+ ]
+}

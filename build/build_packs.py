@@ -8,7 +8,7 @@ the generated packs are self-contained.
 """
 import json, os, struct
 
-from image import at, q
+from image import at, q, w
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "packs")
 H = lambda v: f"{v:016X}"
@@ -70,4 +70,26 @@ def raw14():
           ("raw output bit size", 0x11CC29600, 0x528001C152800100, "code")], experimental=True)
 
 
-bracket(); jpeg(); raw14()
+def raw14auto():
+    """Burst (shot modes 0x200-0x202) keeps stock table entry 1, everything else uses entry 3 (electronic shutter, slow readout).
+
+    Entries 0 and 2 also read out slowly but mean "mechanical shutter", which the S9 does not have.
+    The output size stays 14 in every mode: it is looked up while files are written, possibly after the
+    drive mode has changed, so it must not depend on the mode.
+    """
+    T = lambda a: [w(a + 4 * i) for i in range(4)]
+    assert T(0x11E3D0DF0) == [0, 2, 0, 2] and T(0x11E3D0E10) == [0, 1, 0, 0] and T(0x11E3D0E20) == [14, 12, 14, 12]
+    S = 0x11C84E3C0                       # selector(shot_mode*, ..., out*): out[0] = *0x10F818B11 == 0xFF ? 1 : that byte
+    assert [w(S + o) for o in (0x28, 0x2C, 0x34, 0x38, 0x3C, 0x40)] == [0x52800033, 0x2A1703E1, 0x396C46A0, 0x7103FC1F, 0x1A931000, 0xB90000C0]
+    two = lambda lo, hi: hi << 32 | lo
+    pack("raw14auto", "14-bit RAW（连拍除外）",
+         "除连拍外都用 14-bit 慢速读出（约 52 ms），连拍保持原厂 12-bit 快速读出。所有 RAW 都存成 14-bit 文件，会大一些。装载后切换一次照片风格。",
+         [("still bit depth [3]", 0x11E3D0E28, 0x0000000E0000000E, "data"),
+          ("raw output bit size", 0x11CC29600, 0x528001C152800100, "code"),
+          ("selector: w1 = 3", S + 0x28, two(0x52800033, 0x52800061), "code"),                      # mov w1, #3
+          ("selector: w0 = mode >> 8 != 2 ? 3 : 1", S + 0x38, two(0x7100081F, 0x1A931020), "code"),  # cmp w0, #2; csel w0, w1, w19, ne
+          ("selector: w0 = mode >> 8", S + 0x30, two(0xF9001BFE, 0x39400700), "code")],              # str x30, [sp, #0x30]; ldrb w0, [x24, #1]
+         experimental=True)
+
+
+bracket(); jpeg(); raw14(); raw14auto()

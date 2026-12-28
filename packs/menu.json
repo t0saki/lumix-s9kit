@@ -1,0 +1,2518 @@
+{
+ "format": "s9kit-menu-1",
+ "id": "menu",
+ "title": "机内菜单：RAW 位深 / 大步长包围 / JPEG 画质修正",
+ "model": "DC-S9",
+ "fw": "0210",
+ "note": "在相机照片菜单最后一页加三行，随时在机内开关。装好时三项都是原厂值。",
+ "anchors": [
+  [
+   "11C400000",
+   "540000CD71003C9F"
+  ],
+  [
+   "11CE00000",
+   "000000011E4A21A8"
+  ],
+  [
+   "11D300000",
+   "97C0DAC236080600"
+  ],
+  [
+   "11ED00000",
+   "B9007A9352800020"
+  ]
+ ],
+ "sym": {
+  "state": "11C339100",
+  "sync": "11C337BC0",
+  "commit": "11C337BF8",
+  "sel": "11C337C6C",
+  "size": "11C337CC8",
+  "open": "11C337CE8",
+  "value": "11C337D0C",
+  "str1": "11C337D48",
+  "ranges": "11C337E30",
+  "opt": "11C337EB0",
+  "reloc": "11C337EE0",
+  "onoff": "11C337F70",
+  "rawopt": "11C337FC0",
+  "heal": "11C338010",
+  "brk": "11C3380B0",
+  "luma": "11C338140",
+  "chroma": "11C338240"
+ },
+ "items": [
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337BC0",
+   "old": "0000000000000000",
+   "new": "A8C1080110001380"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337BC8",
+   "old": "0000000000000000",
+   "new": "D50B7B21B40000C1"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337BD0",
+   "old": "0000000000000000",
+   "new": "EB02003F91010021"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337BD8",
+   "old": "0000000000000000",
+   "new": "17FFFFFA54FFFFA3"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337BE0",
+   "old": "0000000000000000",
+   "new": "D508711FD5033B9F"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337BE8",
+   "old": "0000000000000000",
+   "new": "D5033FDFD5033B9F"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337BF0",
+   "old": "0000000000000000",
+   "new": "D65F03C052800000"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337BF8",
+   "old": "0000000000000000",
+   "new": "7940012A58000D09"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337C00",
+   "old": "0000000000000000",
+   "new": "7100097F510C054B"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337C08",
+   "old": "0000000000000000",
+   "new": "7940052C54000308"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337C10",
+   "old": "0000000000000000",
+   "new": "540002A87100059F"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337C18",
+   "old": "0000000000000000",
+   "new": "910401AE58000C4D"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337C20",
+   "old": "0000000000000000",
+   "new": "F84085AFD2800010"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337C28",
+   "old": "0000000000000000",
+   "new": "EB0E01BFAA0F0210"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337C30",
+   "old": "0000000000000000",
+   "new": "F100021F54FFFFA3"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337C38",
+   "old": "0000000000000000",
+   "new": "1000A62D54000181"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337C40",
+   "old": "0000000000000000",
+   "new": "10000BEE382B49AC"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337C48",
+   "old": "0000000000000000",
+   "new": "B40000EAA8C229C9"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337C50",
+   "old": "0000000000000000",
+   "new": "386969A9A97F31CB"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337C58",
+   "old": "0000000000000000",
+   "new": "9A8B118B7100013F"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337C60",
+   "old": "0000000000000000",
+   "new": "17FFFFF9F900014B"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337C68",
+   "old": "0000000000000000",
+   "new": "580009A1140B59D6"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337C70",
+   "old": "0000000000000000",
+   "new": "D280000B91040029"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337C78",
+   "old": "0000000000000000",
+   "new": "AA0A016BF840842A"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337C80",
+   "old": "0000000000000000",
+   "new": "54FFFFA3EB09003F"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337C88",
+   "old": "0000000000000000",
+   "new": "1000A3A1F100017F"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337C90",
+   "old": "0000000000000000",
+   "new": "3940002954000061"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337C98",
+   "old": "0000000000000000",
+   "new": "3940202939002029"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337CA0",
+   "old": "0000000000000000",
+   "new": "B940028934000129"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337CA8",
+   "old": "0000000000000000",
+   "new": "540000C17100053F"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337CB0",
+   "old": "0000000000000000",
+   "new": "7100093F39400709"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337CB8",
+   "old": "0000000000000000",
+   "new": "5280006954000060"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337CC0",
+   "old": "0000000000000000",
+   "new": "1423C60FB9000289"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337CC8",
+   "old": "0000000000000000",
+   "new": "540000C17100301F"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337CD0",
+   "old": "0000000000000000",
+   "new": "394020211000A181"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337CD8",
+   "old": "0000000000000000",
+   "new": "528001C034000061"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337CE0",
+   "old": "0000000000000000",
+   "new": "1423C629B9001FE0"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337CE8",
+   "old": "0000000000000000",
+   "new": "7940012A58000589"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337CF0",
+   "old": "0000000000000000",
+   "new": "52800000510C054B"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337CF8",
+   "old": "0000000000000000",
+   "new": "540000687100097F"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337D00",
+   "old": "0000000000000000",
+   "new": "386B49A01000A00D"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337D08",
+   "old": "0000000000000000",
+   "new": "510C0001D65F03C0"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337D10",
+   "old": "0000000000000000",
+   "new": "7100083F529FFFE0"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337D18",
+   "old": "0000000000000000",
+   "new": "10009F2254000068"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337D20",
+   "old": "0000000000000000",
+   "new": "D65F03C038614840"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337D28",
+   "old": "0000000000000000",
+   "new": "3940004258000402"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337D30",
+   "old": "0000000000000000",
+   "new": "100031E410003083"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337D38",
+   "old": "0000000000000000",
+   "new": "9A8300837100185F"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337D40",
+   "old": "0000000000000000",
+   "new": "D65F03C0F8615860"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337D48",
+   "old": "0000000000000000",
+   "new": "3940242210009DC1"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337D50",
+   "old": "0000000000000000",
+   "new": "580002E334000182"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337D58",
+   "old": "0000000000000000",
+   "new": "529FFFE279400064"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337D60",
+   "old": "0000000000000000",
+   "new": "540000E16B02009F"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337D68",
+   "old": "0000000000000000",
+   "new": "A8C1102310001541"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337D70",
+   "old": "0000000000000000",
+   "new": "D5033BBFB4000083"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337D78",
+   "old": "0000000000000000",
+   "new": "17FFFFFCF9000064"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337D80",
+   "old": "0000000000000000",
+   "new": "5131602112003C01"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337D88",
+   "old": "0000000000000000",
+   "new": "54FFFCE97100143F"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337D90",
+   "old": "0000000000000000",
+   "new": "1492CD1CA9BE53F3"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337D98",
+   "old": "0000000000000000",
+   "new": "0000000116527A22"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337DA0",
+   "old": "0000000000000000",
+   "new": "0000000116832950"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337DA8",
+   "old": "0000000000000000",
+   "new": "0000000120BAD2E0"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337DB0",
+   "old": "0000000000000000",
+   "new": "000000010F9F6000"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337DB8",
+   "old": "0000000000000000",
+   "new": "D503201FD503201F"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337DC0",
+   "old": "0000000000000000",
+   "new": "0000000000000001"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337DC8",
+   "old": "0000000000000000",
+   "new": "000000011C645CF8"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337DD0",
+   "old": "0000000000000000",
+   "new": "000000011D848888"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337DD8",
+   "old": "0000000000000000",
+   "new": "000000011C3380B0"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337DE0",
+   "old": "0000000000000000",
+   "new": "0000000000000002"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337DE8",
+   "old": "0000000000000000",
+   "new": "000000011D33A858"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337DF0",
+   "old": "0000000000000000",
+   "new": "000000011E5772D8"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337DF8",
+   "old": "0000000000000000",
+   "new": "000000011C338140"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337E00",
+   "old": "0000000000000000",
+   "new": "0000000000000002"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337E08",
+   "old": "0000000000000000",
+   "new": "000000011D33A860"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337E10",
+   "old": "0000000000000000",
+   "new": "000000011E5771D8"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337E18",
+   "old": "0000000000000000",
+   "new": "000000011C338240"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337E30",
+   "old": "0000000000000000",
+   "new": "000000011C337BC0"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337E38",
+   "old": "0000000000000000",
+   "new": "000000011C338678"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337E40",
+   "old": "0000000000000000",
+   "new": "000000011C84E400"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337E48",
+   "old": "0000000000000000",
+   "new": "000000011C84E440"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337E50",
+   "old": "0000000000000000",
+   "new": "000000011CC29600"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337E58",
+   "old": "0000000000000000",
+   "new": "000000011CC29640"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337E60",
+   "old": "0000000000000000",
+   "new": "000000011C58C580"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337E68",
+   "old": "0000000000000000",
+   "new": "000000011C58C5C0"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337E70",
+   "old": "0000000000000000",
+   "new": "000000011C58E9C0"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337E78",
+   "old": "0000000000000000",
+   "new": "000000011C58EA00"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337E80",
+   "old": "0000000000000000",
+   "new": "000000011E7E6C00"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337E88",
+   "old": "0000000000000000",
+   "new": "000000011E7E6C40"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337E90",
+   "old": "0000000000000000",
+   "new": "000000011E7EB200"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337E98",
+   "old": "0000000000000000",
+   "new": "000000011E7EB240"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337EB0",
+   "old": "0000000000000000",
+   "new": "0000000001040001"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337EC0",
+   "old": "0000000000000000",
+   "new": "0000000001040000"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337ED0",
+   "old": "0000000000000000",
+   "new": "000000000000FFFF"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337EE0",
+   "old": "0000000000000000",
+   "new": "0000000001040007"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337EF0",
+   "old": "0000000000000000",
+   "new": "0000000001040000"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337F00",
+   "old": "0000000000000000",
+   "new": "0000000001040001"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337F10",
+   "old": "0000000000000000",
+   "new": "0000000001040002"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337F20",
+   "old": "0000000000000000",
+   "new": "0000000001040003"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337F30",
+   "old": "0000000000000000",
+   "new": "0000000001040008"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337F40",
+   "old": "0000000000000000",
+   "new": "0000000001040005"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337F50",
+   "old": "0000000000000000",
+   "new": "0000000001040006"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337F60",
+   "old": "0000000000000000",
+   "new": "000000000000FFFF"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337F70",
+   "old": "0000000000000000",
+   "new": "0000000408BD0001"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337F78",
+   "old": "0000000000000000",
+   "new": "000000011E9DD9F0"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337F80",
+   "old": "0000000000000000",
+   "new": "0000000424C50000"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337F88",
+   "old": "0000000000000000",
+   "new": "000000011E9DD9F0"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337F90",
+   "old": "0000000000000000",
+   "new": "000000040C7A0000"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337F98",
+   "old": "0000000000000000",
+   "new": "000000011E9DD9F0"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337FA0",
+   "old": "0000000000000000",
+   "new": "0000000424C50000"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337FA8",
+   "old": "0000000000000000",
+   "new": "000000011E9DD9F0"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337FB0",
+   "old": "0000000000000000",
+   "new": "000000000000FFFF"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337FC0",
+   "old": "0000000000000000",
+   "new": "000000041A830001"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337FC8",
+   "old": "0000000000000000",
+   "new": "000000011E9DD9F0"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337FD0",
+   "old": "0000000000000000",
+   "new": "0000000424C50000"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337FD8",
+   "old": "0000000000000000",
+   "new": "000000011E9DD9F0"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337FE0",
+   "old": "0000000000000000",
+   "new": "000000041A820000"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337FE8",
+   "old": "0000000000000000",
+   "new": "000000011E9DD9F0"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337FF0",
+   "old": "0000000000000000",
+   "new": "0000000424C50000"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C337FF8",
+   "old": "0000000000000000",
+   "new": "000000011E9DD9F0"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338000",
+   "old": "0000000000000000",
+   "new": "000000000000FFFF"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338010",
+   "old": "0000000000000000",
+   "new": "000000010FA127B0"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338018",
+   "old": "0000000000000000",
+   "new": "000000011C337EE0"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338020",
+   "old": "0000000000000000",
+   "new": "000000010FA127C0"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338028",
+   "old": "0000000000000000",
+   "new": "000000011C337EE0"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338030",
+   "old": "0000000000000000",
+   "new": "000000010F9F6030"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338038",
+   "old": "0000000000000000",
+   "new": "000000000000FFFF"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338040",
+   "old": "0000000000000000",
+   "new": "000000010F9F6028"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338048",
+   "old": "0000000000000000",
+   "new": "000000011C337EB0"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338050",
+   "old": "0000000000000000",
+   "new": "000000010F9F6020"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338058",
+   "old": "0000000000000000",
+   "new": "0000000001040303"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338060",
+   "old": "0000000000000000",
+   "new": "000000010F9F6018"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338068",
+   "old": "0000000000000000",
+   "new": "000000011C337EB0"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338070",
+   "old": "0000000000000000",
+   "new": "000000010F9F6010"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338078",
+   "old": "0000000000000000",
+   "new": "0000000001040302"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338080",
+   "old": "0000000000000000",
+   "new": "000000010F9F6008"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338088",
+   "old": "0000000000000000",
+   "new": "000000011C337EB0"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338090",
+   "old": "0000000000000000",
+   "new": "000000010F9F6000"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338098",
+   "old": "0000000000000000",
+   "new": "0000000001040301"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C3380B0",
+   "old": "0000000000000000",
+   "new": "0000000000000300"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C3380B8",
+   "old": "0000000000000000",
+   "new": "0000000600000301"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C3380C0",
+   "old": "0000000000000000",
+   "new": "0000000900000302"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C3380C8",
+   "old": "0000000000000000",
+   "new": "0000000300000303"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C3380D0",
+   "old": "0000000000000000",
+   "new": "0000000B00000504"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C3380D8",
+   "old": "0000000000000000",
+   "new": "0000000200000505"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C3380E0",
+   "old": "0000000000000000",
+   "new": "0000000300000506"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C3380E8",
+   "old": "0000000000000000",
+   "new": "0000000100000707"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C3380F0",
+   "old": "0000000000000000",
+   "new": "0000000200000708"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C3380F8",
+   "old": "0000000000000000",
+   "new": "0000000300000709"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338100",
+   "old": "0000000000000000",
+   "new": "000000040000030A"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338108",
+   "old": "0000000000000000",
+   "new": "000000050000030B"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338110",
+   "old": "0000000000000000",
+   "new": "000000060000030C"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338118",
+   "old": "0000000000000000",
+   "new": "000000070000030D"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338120",
+   "old": "0000000000000000",
+   "new": "000000080000030E"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338128",
+   "old": "0000000000000000",
+   "new": "000000090000030F"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338130",
+   "old": "0000000000000000",
+   "new": "0000000600000510"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338138",
+   "old": "0000000000000000",
+   "new": "0000000900000511"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338140",
+   "old": "0000000000000000",
+   "new": "0000000100000001"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338148",
+   "old": "0000000000000000",
+   "new": "0000000100000001"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338150",
+   "old": "0000000000000000",
+   "new": "0000000300000002"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338158",
+   "old": "0000000000000000",
+   "new": "0000000500000004"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338160",
+   "old": "0000000000000000",
+   "new": "0000000100000001"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338168",
+   "old": "0000000000000000",
+   "new": "0000000200000001"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338170",
+   "old": "0000000000000000",
+   "new": "0000000500000002"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338178",
+   "old": "0000000000000000",
+   "new": "0000000600000005"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338180",
+   "old": "0000000000000000",
+   "new": "0000000100000001"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338188",
+   "old": "0000000000000000",
+   "new": "0000000200000001"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338190",
+   "old": "0000000000000000",
+   "new": "0000000500000003"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338198",
+   "old": "0000000000000000",
+   "new": "0000000500000006"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C3381A0",
+   "old": "0000000000000000",
+   "new": "0000000100000001"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C3381A8",
+   "old": "0000000000000000",
+   "new": "0000000200000002"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C3381B0",
+   "old": "0000000000000000",
+   "new": "0000000700000004"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C3381B8",
+   "old": "0000000000000000",
+   "new": "0000000500000007"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C3381C0",
+   "old": "0000000000000000",
+   "new": "0000000200000002"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C3381C8",
+   "old": "0000000000000000",
+   "new": "0000000500000003"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C3381D0",
+   "old": "0000000000000000",
+   "new": "0000000900000006"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C3381D8",
+   "old": "0000000000000000",
+   "new": "0000000700000009"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C3381E0",
+   "old": "0000000000000000",
+   "new": "0000000300000002"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C3381E8",
+   "old": "0000000000000000",
+   "new": "0000000600000005"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C3381F0",
+   "old": "0000000000000000",
+   "new": "0000000900000007"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C3381F8",
+   "old": "0000000000000000",
+   "new": "000000080000000A"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338200",
+   "old": "0000000000000000",
+   "new": "0000000600000004"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338208",
+   "old": "0000000000000000",
+   "new": "0000000700000007"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338210",
+   "old": "0000000000000000",
+   "new": "0000000A00000009"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338218",
+   "old": "0000000000000000",
+   "new": "000000090000000A"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338220",
+   "old": "0000000000000000",
+   "new": "0000000800000006"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338228",
+   "old": "0000000000000000",
+   "new": "0000000800000008"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338230",
+   "old": "0000000000000000",
+   "new": "000000090000000A"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338238",
+   "old": "0000000000000000",
+   "new": "0000000900000009"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338240",
+   "old": "0000000000000000",
+   "new": "0000000200000001"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338248",
+   "old": "0000000000000000",
+   "new": "0000000400000002"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338250",
+   "old": "0000000000000000",
+   "new": "0000000900000009"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338258",
+   "old": "0000000000000000",
+   "new": "0000000900000009"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338260",
+   "old": "0000000000000000",
+   "new": "0000000200000002"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338268",
+   "old": "0000000000000000",
+   "new": "0000000600000002"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338270",
+   "old": "0000000000000000",
+   "new": "0000000900000009"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338278",
+   "old": "0000000000000000",
+   "new": "0000000900000009"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338280",
+   "old": "0000000000000000",
+   "new": "0000000200000002"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338288",
+   "old": "0000000000000000",
+   "new": "0000000900000005"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338290",
+   "old": "0000000000000000",
+   "new": "0000000900000009"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338298",
+   "old": "0000000000000000",
+   "new": "0000000900000009"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C3382A0",
+   "old": "0000000000000000",
+   "new": "0000000600000004"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C3382A8",
+   "old": "0000000000000000",
+   "new": "0000000900000009"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C3382B0",
+   "old": "0000000000000000",
+   "new": "0000000900000009"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C3382B8",
+   "old": "0000000000000000",
+   "new": "0000000900000009"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C3382C0",
+   "old": "0000000000000000",
+   "new": "0000000900000009"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C3382C8",
+   "old": "0000000000000000",
+   "new": "0000000900000009"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C3382D0",
+   "old": "0000000000000000",
+   "new": "0000000900000009"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C3382D8",
+   "old": "0000000000000000",
+   "new": "0000000900000009"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C3382E0",
+   "old": "0000000000000000",
+   "new": "0000000900000009"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C3382E8",
+   "old": "0000000000000000",
+   "new": "0000000900000009"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C3382F0",
+   "old": "0000000000000000",
+   "new": "0000000900000009"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C3382F8",
+   "old": "0000000000000000",
+   "new": "0000000900000009"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338300",
+   "old": "0000000000000000",
+   "new": "0000000900000009"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338308",
+   "old": "0000000000000000",
+   "new": "0000000900000009"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338310",
+   "old": "0000000000000000",
+   "new": "0000000900000009"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338318",
+   "old": "0000000000000000",
+   "new": "0000000900000009"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338320",
+   "old": "0000000000000000",
+   "new": "0000000900000009"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338328",
+   "old": "0000000000000000",
+   "new": "0000000900000009"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338330",
+   "old": "0000000000000000",
+   "new": "0000000900000009"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338338",
+   "old": "0000000000000000",
+   "new": "0000000900000009"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338340",
+   "old": "0000000000000000",
+   "new": "000000011C3383A0"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338348",
+   "old": "0000000000000000",
+   "new": "000000011C3383BC"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338350",
+   "old": "0000000000000000",
+   "new": "000000011C3383DC"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338358",
+   "old": "0000000000000000",
+   "new": "000000011C3383FA"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338360",
+   "old": "0000000000000000",
+   "new": "000000011C33848C"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338368",
+   "old": "0000000000000000",
+   "new": "000000011C338518"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338370",
+   "old": "0000000000000000",
+   "new": "000000011C338578"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338378",
+   "old": "0000000000000000",
+   "new": "000000011C338586"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338380",
+   "old": "0000000000000000",
+   "new": "000000011C338592"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338388",
+   "old": "0000000000000000",
+   "new": "000000011C3385A6"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338390",
+   "old": "0000000000000000",
+   "new": "000000011C3385EA"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338398",
+   "old": "0000000000000000",
+   "new": "000000011C338658"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C3383A0",
+   "old": "0000000000000000",
+   "new": "0020005700410052"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C3383A8",
+   "old": "0000000000000000",
+   "new": "0020007400690042"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C3383B0",
+   "old": "0000000000000000",
+   "new": "0074007000650044"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C3383B8",
+   "old": "0000000000000000",
+   "new": "0069005700000068"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C3383C0",
+   "old": "0000000000000000",
+   "new": "0042002000650064"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C3383C8",
+   "old": "0000000000000000",
+   "new": "006B006300610072"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C3383D0",
+   "old": "0000000000000000",
+   "new": "006E006900740065"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C3383D8",
+   "old": "0000000000000000",
+   "new": "0050004A00000067"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C3383E0",
+   "old": "0000000000000000",
+   "new": "0054002000470045"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C3383E8",
+   "old": "0000000000000000",
+   "new": "0065006C00620061"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C3383F0",
+   "old": "0000000000000000",
+   "new": "0078006900460020"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C3383F8",
+   "old": "0000000000000000",
+   "new": "0062003400310000"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338400",
+   "old": "0000000000000000",
+   "new": "0020003A00740069"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338408",
+   "old": "0000000000000000",
+   "new": "0077006F006C0073"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338410",
+   "old": "0000000000000000",
+   "new": "0061006500720020"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338418",
+   "old": "0000000000000000",
+   "new": "00740075006F0064"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338420",
+   "old": "0000000000000000",
+   "new": "006F006E00280020"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338428",
+   "old": "0000000000000000",
+   "new": "00750062000A0074"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338430",
+   "old": "0000000000000000",
+   "new": "0029007400730072"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338438",
+   "old": "0000000000000000",
+   "new": "0032007E0020002C"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338440",
+   "old": "0000000000000000",
+   "new": "006F007200200078"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338448",
+   "old": "0000000000000000",
+   "new": "006E0069006C006C"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338450",
+   "old": "0000000000000000",
+   "new": "0068007300200067"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338458",
+   "old": "0000000000000000",
+   "new": "0065007400740075"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338460",
+   "old": "0000000000000000",
+   "new": "006F004C000A0072"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338468",
+   "old": "0000000000000000",
+   "new": "00640065006B0063"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338470",
+   "old": "0000000000000000",
+   "new": "0069006800770020"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338478",
+   "old": "0000000000000000",
+   "new": "007300200065006C"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338480",
+   "old": "0000000000000000",
+   "new": "006E006900760061"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338488",
+   "old": "0000000000000000",
+   "new": "2022003300000067"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338490",
+   "old": "0000000000000000",
+   "new": "00200033002F0031"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338498",
+   "old": "0000000000000000",
+   "new": "003200B10020003D"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C3384A0",
+   "old": "0000000000000000",
+   "new": "000A005600450020"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C3384A8",
+   "old": "0000000000000000",
+   "new": "002F003220220033"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C3384B0",
+   "old": "0000000000000000",
+   "new": "0020003D00200033"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C3384B8",
+   "old": "0000000000000000",
+   "new": "00450020003300B1"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C3384C0",
+   "old": "0000000000000000",
+   "new": "20220035000A0056"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C3384C8",
+   "old": "0000000000000000",
+   "new": "00200033002F0031"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C3384D0",
+   "old": "0000000000000000",
+   "new": "002E00310020003D"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C3384D8",
+   "old": "0000000000000000",
+   "new": "0056004500200035"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C3384E0",
+   "old": "0000000000000000",
+   "new": "0065007400730020"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C3384E8",
+   "old": "0000000000000000",
+   "new": "0053000A00730070"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C3384F0",
+   "old": "0000000000000000",
+   "new": "006B0063006F0074"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C3384F8",
+   "old": "0000000000000000",
+   "new": "0065007400730020"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338500",
+   "old": "0000000000000000",
+   "new": "0072002000730070"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338508",
+   "old": "0000000000000000",
+   "new": "0061006C00700065"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338510",
+   "old": "0000000000000000",
+   "new": "0000006400650063"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338518",
+   "old": "0000000000000000",
+   "new": "00720072006F0043"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338520",
+   "old": "0000000000000000",
+   "new": "0065007400630065"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338528",
+   "old": "0000000000000000",
+   "new": "0072006F00200064"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338530",
+   "old": "0000000000000000",
+   "new": "0020007200650064"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338538",
+   "old": "0000000000000000",
+   "new": "007400200066006F"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338540",
+   "old": "0000000000000000",
+   "new": "004A000A00650068"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338548",
+   "old": "0000000000000000",
+   "new": "0020004700450050"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338550",
+   "old": "0000000000000000",
+   "new": "006E006100750071"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338558",
+   "old": "0000000000000000",
+   "new": "0061007300690074"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338560",
+   "old": "0000000000000000",
+   "new": "006E006F00690074"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338568",
+   "old": "0000000000000000",
+   "new": "0062006100740020"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338570",
+   "old": "0000000000000000",
+   "new": "000000730065006C"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338578",
+   "old": "0000000000000000",
+   "new": "0020005700410052"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338580",
+   "old": "0000000000000000",
+   "new": "592700006DF14F4D"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338588",
+   "old": "0000000000000000",
+   "new": "56F45305957F6B65"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338590",
+   "old": "0000000000000000",
+   "new": "00450050004A0000"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338598",
+   "old": "0000000000000000",
+   "new": "8D28753B00200047"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C3385A0",
+   "old": "0000000000000000",
+   "new": "003100006B634FEE"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C3385A8",
+   "old": "0000000000000000",
+   "new": "0074006900620034"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C3385B0",
+   "old": "0000000000000000",
+   "new": "62CD8FDE9664FF1A"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C3385B8",
+   "old": "0000000000000000",
+   "new": "8BFB901F61625916"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C3385C0",
+   "old": "0000000000000000",
+   "new": "51BB679C000A51FA"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C3385C8",
+   "old": "0000000000000000",
+   "new": "7FFB7EA65E946548"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C3385D0",
+   "old": "0000000000000000",
+   "new": "72477167000A500D"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C3385D8",
+   "old": "0000000000000000",
+   "new": "65F65B8C5B586CA1"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C3385E0",
+   "old": "0000000000000000",
+   "new": "6362520780FD4E0D"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C3385E8",
+   "old": "0000000000000000",
+   "new": "0031202200330000"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C3385F0",
+   "old": "0000000000000000",
+   "new": "537300200033002F"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C3385F8",
+   "old": "0000000000000000",
+   "new": "0020003200B10020"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338600",
+   "old": "0000000000000000",
+   "new": "0033000A00560045"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338608",
+   "old": "0000000000000000",
+   "new": "0033002F00322022"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338610",
+   "old": "0000000000000000",
+   "new": "00B1002053730020"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338618",
+   "old": "0000000000000000",
+   "new": "0056004500200033"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338620",
+   "old": "0000000000000000",
+   "new": "003120220035000A"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338628",
+   "old": "0000000000000000",
+   "new": "537300200033002F"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338630",
+   "old": "0000000000000000",
+   "new": "0031002068636BCF"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338638",
+   "old": "0000000000000000",
+   "new": "004500200035002E"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338640",
+   "old": "0000000000000000",
+   "new": "5382539F000A0056"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338648",
+   "old": "0000000000000000",
+   "new": "668268634E098FD9"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338650",
+   "old": "0000000000000000",
+   "new": "000075284F7F505C"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338658",
+   "old": "0000000000000000",
+   "new": "004A00206B634FEE"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338660",
+   "old": "0000000000000000",
+   "new": "0020004700450050"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338668",
+   "old": "0000000000000000",
+   "new": "63928868531691CF"
+  },
+  {
+   "group": "code",
+   "name": "code, tables, text",
+   "addr": "11C338670",
+   "old": "0000000000000000",
+   "new": "D503201F00005217"
+  },
+  {
+   "group": "data",
+   "name": "still bit depth [3]",
+   "addr": "11E3D0E28",
+   "old": "0000000C0000000E",
+   "new": "0000000E0000000E"
+  },
+  {
+   "group": "data",
+   "name": "pointer to the table behind the photo menu",
+   "addr": "11C577BA8",
+   "old": "000000010F9F6010",
+   "new": "000000011C337EE0"
+  },
+  {
+   "group": "data",
+   "name": "pointer to the table behind the photo menu",
+   "addr": "11C577C80",
+   "old": "000000010F9F6010",
+   "new": "000000011C337EE0"
+  },
+  {
+   "group": "data",
+   "name": "pointer to the table behind the photo menu",
+   "addr": "10FA127B0",
+   "old": "000000010F9F6010",
+   "new": "000000011C337EE0"
+  },
+  {
+   "group": "data",
+   "name": "pointer to the table behind the photo menu",
+   "addr": "10FA127C0",
+   "old": "000000010F9F6010",
+   "new": "000000011C337EE0"
+  },
+  {
+   "group": "data",
+   "name": "item 301",
+   "addr": "11EA07350",
+   "old": "0000000000000043",
+   "new": "0000000000000301"
+  },
+  {
+   "group": "data",
+   "name": "item 301",
+   "addr": "11EA07358",
+   "old": "000000011EA29038",
+   "new": "000000011C337FC0"
+  },
+  {
+   "group": "data",
+   "name": "item 301 title",
+   "addr": "11EA07370",
+   "old": "00000000000404A5",
+   "new": "0000000000040C58"
+  },
+  {
+   "group": "data",
+   "name": "item 301 help",
+   "addr": "11EA07380",
+   "old": "0000000000040C66",
+   "new": "0000000000040C5B"
+  },
+  {
+   "group": "data",
+   "name": "item 302",
+   "addr": "11EA07390",
+   "old": "000000000000003E",
+   "new": "0000000000000302"
+  },
+  {
+   "group": "data",
+   "name": "item 302",
+   "addr": "11EA07398",
+   "old": "000000011EA29098",
+   "new": "000000011C337F70"
+  },
+  {
+   "group": "data",
+   "name": "item 302 title",
+   "addr": "11EA073B0",
+   "old": "00000000000404A6",
+   "new": "0000000000040C59"
+  },
+  {
+   "group": "data",
+   "name": "item 302 help",
+   "addr": "11EA073C0",
+   "old": "0000000000040C65",
+   "new": "0000000000040C5C"
+  },
+  {
+   "group": "data",
+   "name": "item 303",
+   "addr": "11EA073D0",
+   "old": "0000000000000054",
+   "new": "0000000000000303"
+  },
+  {
+   "group": "data",
+   "name": "item 303",
+   "addr": "11EA073D8",
+   "old": "000000011EA3AE38",
+   "new": "000000011C337F70"
+  },
+  {
+   "group": "data",
+   "name": "item 303 title",
+   "addr": "11EA073F0",
+   "old": "0000000000040679",
+   "new": "0000000000040C5A"
+  },
+  {
+   "group": "data",
+   "name": "item 303 help",
+   "addr": "11EA07400",
+   "old": "0000000000040C67",
+   "new": "0000000000040C5D"
+  },
+  {
+   "group": "hook",
+   "name": "sel",
+   "addr": "11C84E408",
+   "old": "AA1803E2940F6C3E",
+   "new": "AA1803E297EBA619"
+  },
+  {
+   "group": "hook",
+   "name": "size",
+   "addr": "11CC29610",
+   "old": "9400090717FFFFDE",
+   "new": "9400090717DC39AE"
+  },
+  {
+   "group": "hook",
+   "name": "commit",
+   "addr": "11C58C588",
+   "old": "9402078D540001E9",
+   "new": "97F6AD9B540001E9"
+  },
+  {
+   "group": "hook",
+   "name": "open",
+   "addr": "11C58E9E8",
+   "old": "52800000540000A9",
+   "new": "97F6A4BF540000A9"
+  },
+  {
+   "group": "hook",
+   "name": "value",
+   "addr": "11E7E6C30",
+   "old": "2A0103E0529FFFE1",
+   "new": "2A0103E0176D4437"
+  },
+  {
+   "group": "hook",
+   "name": "str1",
+   "addr": "11E7EB200",
+   "old": "12003C00A9BE53F3",
+   "new": "12003C00176D32D2"
+  },
+  {
+   "group": "rows",
+   "name": "three rows",
+   "addr": "10F9F6030",
+   "old": "0000000001040001",
+   "new": "000000000000FFFF"
+  },
+  {
+   "group": "rows",
+   "name": "three rows",
+   "addr": "10F9F6028",
+   "old": "0000000000000000",
+   "new": "000000011C337EB0"
+  },
+  {
+   "group": "rows",
+   "name": "three rows",
+   "addr": "10F9F6020",
+   "old": "0000000001040000",
+   "new": "0000000001040303"
+  },
+  {
+   "group": "rows",
+   "name": "three rows",
+   "addr": "10F9F6018",
+   "old": "0000000000000000",
+   "new": "000000011C337EB0"
+  },
+  {
+   "group": "rows",
+   "name": "three rows",
+   "addr": "10F9F6010",
+   "old": "0000000001040007",
+   "new": "0000000001040302"
+  },
+  {
+   "group": "rows",
+   "name": "three rows",
+   "addr": "10F9F6008",
+   "old": "0000000000000000",
+   "new": "000000011C337EB0"
+  },
+  {
+   "group": "rows",
+   "name": "three rows",
+   "addr": "10F9F6000",
+   "old": "000000000000FFFF",
+   "new": "0000000001040301"
+  }
+ ]
+}

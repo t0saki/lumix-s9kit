@@ -6,8 +6,10 @@ sys.path[:0] = [str(Path(__file__).resolve().parent.parent), str(Path(__file__).
 import s9kit
 from mock_camera import MockCamera
 
-PACKS = s9kit.load_packs(s9kit.all_packs())
-STOCK = {a: v for k in PACKS for a, v in k["anchors"]} | {i["addr"]: i["old"] for k in PACKS for i in k["items"]}
+PACKS = s9kit.load_packs(["bracket", "jpegfix", "raw14"])
+AUTO = s9kit.load_pack("raw14auto")["items"]
+STOCK = {a: v for k in PACKS for a, v in k["anchors"]} | {i["addr"]: i["old"] for k in PACKS for i in k["items"]} | {i["addr"]: i["old"] for i in AUTO}
+STOCK |= {i["addr"]: i["old"] for i in s9kit.menu_pack()["items"]} | {a: v[0] for a, v in s9kit.menu_pack()["vars"].items()} | {s9kit.SLOT: s9kit.PMU_OFF}
 RAW = s9kit.load_pack("raw14")["items"]
 
 
@@ -42,6 +44,34 @@ class Normal(Base):
     def test_packs_independent(self):
         c = self.cam(); self.go(c, "load", "bracket", "raw14"); self.assertEqual(self.go(c, "restore", "raw14"), 0)
         self.assertEqual(c.mem[RAW[0]["addr"]], RAW[0]["old"]); self.assertEqual(c.mem[0x11D848890], 0x0000000600000301)
+
+
+class SharedSites(Base):
+    """raw14 and raw14auto change two of the same addresses."""
+    def test_only_one_at_a_time(self):
+        for on, other in (("raw14", "raw14auto"), ("raw14auto", "raw14")):
+            c = self.cam(); self.assertEqual(self.go(c, "load", on), 0, self.text); n = len(c.eqs)
+            self.assertEqual(self.go(c, "load", other), 2); self.assertIn(f"restore {on}", self.text); self.assertEqual(len(c.eqs), n)
+            self.assertEqual(self.go(c, "status"), 0, self.text); self.assertIn(f"与 {on} 二选一", self.text)
+            self.assertEqual(self.go(c, "restore", on), 0, self.text); self.assertStock(c)
+            self.assertEqual(self.go(c, "load", other), 0, self.text)
+    def test_restoring_the_other_one_leaves_no_half_pack(self):
+        for on, other in (("raw14", "raw14auto"), ("raw14auto", "raw14")):
+            c = self.cam(); self.go(c, "load", on, "bracket"); self.assertEqual(self.go(c, "restore", other), 0, self.text)
+            self.assertEqual({i["addr"]: c.mem[i["addr"]] for i in RAW + AUTO}, {i["addr"]: i["old"] for i in RAW + AUTO})
+            self.assertEqual(c.mem[0x11D848890], 0x0000000600000301)
+    def test_remains_of_the_other_one_block_loading(self):
+        for on, other in ((RAW, "raw14auto"), (AUTO, "raw14")):
+            shared = {i["addr"] for i in RAW} & {i["addr"] for i in AUTO}
+            for site in [i for i in on if i["addr"] not in shared]:
+                c = self.cam({site["addr"]: site["new"]}); self.assertEqual(self.go(c, "load", other), 2); self.assertEqual(c.eqs, [])
+                self.assertIn("有残留", self.text); self.assertEqual(self.go(c, "restore"), 0, self.text); self.assertStock(c)
+    def test_status_reports_remains(self):
+        c = self.cam(); self.go(c, "load", "raw14auto"); c.mem[RAW[0]["addr"]] = RAW[0]["new"]
+        self.go(c, "status"); self.assertIn("raw14 有残留", self.text)
+    def test_status_of_a_single_pack_knows_its_rival(self):
+        c = self.cam(); self.go(c, "load", "raw14"); self.go(c, "status", "raw14auto"); self.assertIn("与 raw14 二选一", self.text)
+    def test_not_together(self): c = self.cam(); self.assertEqual(self.go(c, "load", "raw14", "raw14auto"), 2); self.assertEqual(c.eqs, [])
 
 
 class Refusals(Base):

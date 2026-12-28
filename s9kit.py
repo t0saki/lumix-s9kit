@@ -10,7 +10,7 @@
 Every write is preceded by: exact model + version, anchors, and ALL old values. One mismatch = nothing is written.
 Never writes flash, never touches the calibration mirror. There is deliberately no --force.
 """
-import argparse, datetime, json, os, re, signal, sys, time
+import argparse, datetime, functools, json, os, re, signal, sys, time
 from pathlib import Path
 
 try: from termios import error as TtyError             # raised by pyserial when the cable is pulled
@@ -21,7 +21,10 @@ MODEL, FW = "DC-S9", "0210"
 VID, PID = 0x04DA, 0xFFFE
 LINE_MAX = 255                                       # camera shell line buffer
 NEVER = (0x10F810000, 0x10F916400)                   # calibration / settings mirror
-WRITABLE = [(0x11C336000, 0x11E5AA2D0)]              # main program image only
+WRITABLE = [(0x11C336000, 0x11E5AA2D0),              # main program image
+            # exact spots the camera menu needs: rows, page pointers, two jumps, three menu items, one console table entry
+            (0x10F9F6000, 0x10F9F6038), (0x10FA127B0, 0x10FA127B8), (0x10FA127C0, 0x10FA127C8), (0x11E7E6C30, 0x11E7E6C38),
+            (0x11E7EB200, 0x11E7EB208), (0x11EA07350, 0x11EA07410), (0x11F60C2E0, 0x11F60C2E8)]
 ROW = re.compile(r"^([0-9A-F]{16}):([0-9A-F]{16}) ([0-9A-F]{16})$")
 PROMPT = r"\r\n(?:\x1b\[0m)?>"                         # the shell resets the text colour before each prompt
 ORDER = {"data": 0, "code": 1}
@@ -70,13 +73,19 @@ def load_pack(ref):
     return k
 
 
-def all_packs(): return sorted(p.stem for p in (HERE / "packs").glob("*.json"))
+def all_packs(): return sorted(p.stem for p in (HERE / "packs").glob("*.json") if p.stem != "menu")
 
 
-def load_packs(refs):
+def load_packs(refs, together=True):
     ks = [load_pack(r) for r in refs]; addrs = [i["addr"] for k in ks for i in k["items"]]
-    if len(set(addrs)) != len(addrs): raise Refuse("所选功能包改动了同一处，不能一起装")
+    if together and len(set(addrs)) != len(addrs): raise Refuse("所选功能包改动了同一处，不能一起装")
     return ks
+
+
+def rivals(k):
+    """Installed packs that change some of the same addresses, so only one of them can be loaded."""
+    mine = {i["addr"] for i in k["items"]}
+    return [r for r in map(load_pack, all_packs()) if r["id"] != k["id"] and mine & {i["addr"] for i in r["items"]}]
 
 
 # ---------------------------------------------------------------- console
@@ -209,6 +218,20 @@ def state(k, vals):
     return "有未知改动"
 
 
+def leftovers(c, k, r):
+    """True if sites that only r (a rival of k) changes are not at stock."""
+    own = [i for i in r["items"] if i["addr"] not in {x["addr"] for x in k["items"]}]
+    return any(v != i["old"] for i, v in zip(own, survey(c, dict(items=own))))
+
+
+def describe(c, k):
+    s = state(k, survey(c, k))
+    for r in rivals(k):
+        if s == "只装了一部分" and state(r, survey(c, r)) == "已装载" and not leftovers(c, r, k): return f"未装（与 {r['id']} 二选一）"
+        if s == "已装载" and leftovers(c, k, r): return f"已装载，但 {r['id']} 有残留，先运行 restore"
+    return s
+
+
 # ---------------------------------------------------------------- actions
 def save_restore(path, ks):
     path.parent.mkdir(parents=True, exist_ok=True); tmp = path.with_suffix(".tmp")
@@ -221,10 +244,11 @@ def save_restore(path, ks):
 FAULTS = (Link, OSError, TtyError, KeyboardInterrupt)
 
 
-def undo(c, items):
+def undo(c, items, say=None):
     """Put stock values back. One stubborn site must not stop the others; only our own value is ever replaced."""
     left = []
-    for i in reversed(items):
+    for n, i in enumerate(reversed(items), 1):
+        if say and n % 60 == 0: say(f"  {n}/{len(items)}")
         for t in range(3):
             try:
                 v = c.read(i["addr"])[0]
@@ -249,8 +273,11 @@ def rollback(c, touched):
 
 def do_load(c, ks, state_dir, say=tell):
     identify(c, ks); todo = []
+    if menu_present(c): raise Refuse("相机里已装上菜单（或有残留），单独的功能包不能同时装。请直接在菜单里切换，或先运行 restore menu")
     for k in ks:
         s = state(k, survey(c, k))
+        for r in rivals(k):
+            if leftovers(c, k, r): raise Refuse(f"{k['id']} 和 {r['id']} 只能二选一，而 {r['id']} 已装上或有残留。先运行 restore {r['id']}")
         if s == "原厂": todo.append(k)
         elif s != "已装载": raise Refuse(f"{k['id']}：{s}。先运行 restore；不行就{OFF_HINT}")
         else: say(f"{k['id']}：已经装过，跳过")
@@ -268,16 +295,20 @@ def do_load(c, ks, state_dir, say=tell):
         raise
     for k in todo:
         say(f"{k['id']}：已写入 {len(k['items'])} 处并逐处读回。{k['note']}")
-        if any(i["kind"] == "code" for i in k["items"]): say("  这个包改了一条指令，读回正确不等于已生效，请以实拍文件为准；没生效就关机再开试一次。")
+        if any(i["kind"] == "code" for i in k["items"]): say("  这个包改了程序指令，读回正确不等于已生效，请以实拍文件为准；没生效就关机再开试一次。")
     say(f"拔下 USB 再拍。正常关机后功能很可能仍然有效；要恢复原厂，运行 restore，或{OFF_HINT}。")
 
 
 def do_restore(c, ks, say=tell):
+    for r in [r for k in ks for r in rivals(k)]:      # they share sites, so they go back to stock together
+        if r["id"] not in [k["id"] for k in ks]: ks = ks + [r]
     identify(c, ks); plan = []
+    if menu_present(c): raise Refuse("相机里装的是菜单，请运行 restore menu")
     for k in ks:
         vals = survey(c, k)
         if state(k, vals) == "有未知改动": raise Refuse(f"{k['id']}：有未知改动，不覆盖。请{OFF_HINT}")
-        plan += [i for i, v in zip(k["items"], vals) if v == i["new"]]
+        done = {i["addr"] for i in plan}
+        plan += [i for i, v in zip(k["items"], vals) if v == i["new"] and i["addr"] not in done]
     ignore_signals()
     try:
         left = undo(c, plan)
@@ -290,7 +321,165 @@ def do_restore(c, ks, say=tell):
 
 def do_status(c, ks, say=tell):
     identify(c, ks); say(f"相机：{MODEL} 固件 {FW}，核对点一致")
-    for k in ks: say(f"  {k['id']:<9}{state(k, survey(c, k))}  {k['title']}")
+    menu = menu_present(c)
+    for k in ks:
+        s = describe(c, k) if not menu else "和菜单混装了，请运行 restore" if leftovers(c, menu_pack(), k) else "未装（功能在菜单里）"
+        say(f"  {k['id']:<10}{s}  {k['title']}")
+
+
+# ---------------------------------------------------------------- the menu inside the camera
+SLOT, PMU_OFF = 0x11F60C2E0, 0x11CB1F260             # console table entry of the unused command pmu_off, and its stock target
+CLEAN_D, DROP_I = 0x11CEF5AF0, 0x11CEF5C10           # firmware's own cache routines: clean L1/L2 data, drop this core's instructions
+SCREEN, OPEN_TABLE = 0x10FA3C510, 0x116527A30        # screen number in bits 16-31; the table the camera menu used last
+PICTURES = 0x116832950                               # use counts of still picture records 0-0xFF, one byte each
+HOLE = (0x11C337BA8, 0x11C339168)                    # zero-filled gap in the program that receives our code
+MENU_SCREENS, MOVED_TABLE = (0x1002, 0x1011, 0x1012), 0x10F9F6010
+
+
+@functools.lru_cache(None)
+def menu_pack():
+    k = json.loads((HERE / "packs" / "menu.json").read_text(encoding="utf-8"))
+    if k["format"] != "s9kit-menu-1" or (k["model"], k["fw"]) != (MODEL, FW): raise Refuse("menu.json 不适用")
+    k["anchors"] = [(int(a, 16), int(v, 16)) for a, v in k["anchors"]]
+    k["items"] = [dict(i, addr=int(i["addr"], 16), old=int(i["old"], 16), new=int(i["new"], 16)) for i in k["items"]]
+    k["sym"] = {n: int(v, 16) for n, v in k["sym"].items()}; y = k["sym"]
+    for i in k["items"]: check_addr(i["addr"])
+    bits = (0, 1); k["state"], k["arm"] = y["state"], y["state"] + 8
+    # words that change while the menu is in use: address -> (stock, allowed values)
+    k["vars"] = {k["state"]: (0, {a | b << 8 | c << 16 for a in bits for b in bits for c in bits}),
+                 k["arm"]: (0, {0, 1, 0x100, 0x101}),  # byte 0: RAW depth in use, byte 1: rows may be put back after a power-on
+                 0x11C645CF8: (0x11D848888, {0x11D848888, y["brk"]}), 0x11D33A858: (0x11E5772D8, {0x11E5772D8, y["luma"]}),
+                 0x11D33A860: (0x11E5771D8, {0x11E5771D8, y["chroma"]})}
+    return k
+
+
+def part(*groups): return [i for i in menu_pack()["items"] if i["group"] in groups]
+def reloaded(i): return i["group"] == "rows" or i["addr"] in (0x10FA127B0, 0x10FA127C0)   # the camera reloads these at power-on
+def peek(c, items): return survey(c, dict(items=items))
+def vars_off(c): return [a for a, (stock, _) in menu_pack()["vars"].items() if c.read(a)[0] != stock]
+
+
+def menu_present(c):
+    """Any trace of the menu. The first code word is written first and cleared last, so this also sees interrupted work."""
+    probe = part("code")[:1] + part("hook", "rows")
+    return c.read(SLOT)[0] != PMU_OFF or any(v != i["old"] for i, v in zip(probe, peek(c, probe))) or bool(vars_off(c))
+
+
+def pictures(c): return " ".join(f"{n:X}={v:X}" for n, v in enumerate(c.read(PICTURES, 32)) if v)
+
+
+def menu_quiet(c):
+    """The camera must not be showing a table that moves, nor be working on a picture."""
+    if c.read(SCREEN)[0] >> 16 & 0xFFFF in MENU_SCREENS: raise Refuse("相机正开着菜单，请先退出菜单")
+    if c.read(OPEN_TABLE)[0] in (MOVED_TABLE - 16, MOVED_TABLE, menu_pack()["sym"]["reloc"]): raise Refuse("请在相机菜单里随便打开另一页，再退出菜单，然后重试")
+    if pictures(c): raise Refuse(f"相机还在处理照片，等存储灯灭了再试。灯灭一分钟后还是这样，就{OFF_HINT}（{pictures(c)}）")
+
+
+def run_in_camera(c, fn):
+    """Run one argument-free routine through the unused console command."""
+    c.put(SLOT, fn)
+    for last in (False, True):                        # the routines may be repeated; a stray log line is no failure, the status decides
+        try: out, st = c.run("pmu_off", 10)
+        except Link:
+            if last: raise
+            c._clear_line(); continue
+        if st == 0: return
+    raise Link(f"缓存同步没有成功：状态 {st} {out[:60]!r}")
+
+
+def menu_take_out(c, say=tell):
+    """Works from what is in memory, not from what this session did, so it can be repeated from any point."""
+    k, y = menu_pack(), menu_pack()["sym"]; code = part("code")
+    dirty = c.read(SLOT)[0] != PMU_OFF or any(v == i["new"] for i, v in zip(code, peek(c, code)))
+    need = [i for i in code if i["addr"] < y["commit"] or y["ranges"] <= i["addr"] < y["opt"]]
+    can_sync = all(v == i["new"] for i, v in zip(need, peek(c, need)))
+    def stop(left):
+        if left: raise Broken("可能没有还原：" + "、".join(f"{i['addr']:X}" for i in left))
+    v = c.read(k["arm"])[0]
+    if v not in k["vars"][k["arm"]][1]: raise Broken(f"{k['arm']:X} 是未知值")
+    if v >> 8: c.put(k["arm"], v & 1)                 # first of all: our code must not put the rows back
+    stop(undo(c, part("rows"))); stop(undo(c, part("hook")))
+    if dirty:                                         # old jumps may still sit in an instruction cache: never clear the code before this
+        run_in_camera(c, CLEAN_D); run_in_camera(c, DROP_I)
+        if can_sync: run_in_camera(c, y["sync"])      # incomplete sync code means no jump was live
+    for a, (stock, ok) in k["vars"].items():
+        v = c.read(a)[0]
+        if v not in ok: raise Broken(f"{a:X} 是未知值")
+        if v != stock: c.put(a, stock)
+    stop(undo(c, part("data"))); stop(undo(c, code, say))
+    if dirty: run_in_camera(c, CLEAN_D); c.put(SLOT, PMU_OFF)
+
+
+def menu_state(c):
+    k = menu_pack(); vals = peek(c, k["items"])
+    if not menu_present(c):
+        shared = {i["addr"] for n in all_packs() for i in load_pack(n)["items"]}
+        return "原厂" if all(v == i["old"] or i["addr"] in shared for i, v in zip(k["items"], vals)) else "有未知改动"
+    if any(v not in (i["old"], i["new"]) for i, v in zip(k["items"], vals)): return "有未知改动"
+    if any(c.read(a)[0] not in ok for a, (_, ok) in k["vars"].items()): return "有未知改动"
+    if any(v != i["new"] and not reloaded(i) for i, v in zip(k["items"], vals)) or not c.read(k["arm"])[0] >> 8 or c.read(SLOT)[0] != PMU_OFF: return "只装了一部分"
+    return "已装载"
+
+
+def menu_load(c, state_dir, say=tell):
+    k, y = menu_pack(), menu_pack()["sym"]; identify(c, [k]); s = menu_state(c)
+    if s == "已装载": say("菜单：已经装过，跳过"); return
+    for n in all_packs() if s != "只装了一部分" else ():
+        if state(load_pack(n), survey(c, load_pack(n))) != "原厂": raise Refuse(f"{n} 已装上或有残留，不能和菜单同时装。先运行 restore")
+    if s != "原厂": raise Refuse(f"菜单：{s}。先运行 restore；不行就{OFF_HINT}")
+    if any(c.read(HOLE[0], (HOLE[1] - HOLE[0]) // 8)): raise Refuse("相机里留给菜单的空位已有内容，可能装过别的改动")
+    menu_quiet(c); save_restore(Path(state_dir) / f"{datetime.datetime.now():%Y%m%d-%H%M%S-%f}.restore.json", [k]); n = 0
+    say(f"正在写入菜单，共 {len(k['items'])} 处，需要一两分钟。不要拔线，不要操作相机。")
+    def put(*groups):
+        nonlocal n
+        for i in part(*groups):
+            c.put(i["addr"], i["new"]); n += 1
+            if n % 60 == 0: say(f"  {n}/{len(k['items'])}")
+    try:
+        put("code"); run_in_camera(c, CLEAN_D); run_in_camera(c, DROP_I); run_in_camera(c, y["sync"])
+        put("data"); put("hook"); run_in_camera(c, y["sync"]); put("rows"); c.put(k["arm"], 0x100); c.put(SLOT, PMU_OFF)
+        if menu_state(c) != "已装载" or any(v != i["new"] for i, v in zip(k["items"], peek(c, k["items"]))): raise Link("菜单最终核对不符")
+    except BaseException as e:                        # whatever happened: memory first, words later
+        ignore_signals()
+        try: c.sync()
+        except FAULTS: pass
+        try:
+            say("装载没有完成，正在撤销，最多两分钟。不要拔线。"); menu_take_out(c, say)
+            if menu_state(c) != "原厂": raise Broken("撤销后核对不符")
+        except FAULTS as f: raise Broken(f"装载中断（{str(e) or '用户取消'}），也没能撤销（{f}）")
+        if isinstance(e, FAULTS): raise Link(f"装载中断（{str(e) or '用户取消'}）。已全部撤销，相机内存恢复原值")
+        raise
+    say("菜单：已装载并逐处读回，三项都是原厂值。\n  位置：MENU → 照片 → 其他（照片）→ 最后一页，“自拍定时器”下面。")
+    say(f"拔下 USB 再用。要恢复原厂，运行 restore，或{OFF_HINT}。")
+
+
+def menu_restore(c, say=tell, ks=()):
+    """ks: single packs that will be restored next; an unknown value there must stop everything before the first write."""
+    identify(c, [menu_pack()])
+    for x in ks:
+        if state(x, survey(c, x)) == "有未知改动": raise Refuse(f"{x['id']}：有未知改动，不覆盖。请{OFF_HINT}")
+    k = menu_pack(); y = k["sym"]; s = menu_state(c)
+    if s == "有未知改动" or c.read(SLOT)[0] not in (PMU_OFF, CLEAN_D, DROP_I, y["sync"]): raise Refuse(f"菜单：有未知改动，不覆盖。请{OFF_HINT}")
+    if s == "原厂": say("菜单：原厂状态"); return
+    vals = dict(zip((i["addr"] for i in k["items"]), peek(c, k["items"])))
+    if any(vals[i["addr"]] != i["new"] for i in part("code")) and any(vals[i["addr"]] == i["new"] for i in part("hook", "rows")):
+        raise Refuse(f"菜单代码不完整但入口还在，不能安全还原。请{OFF_HINT}")
+    menu_quiet(c); ignore_signals()
+    say("正在还原菜单，最多两分钟。不要拔线，不要操作相机，此时按 Ctrl-C 无效。")
+    try: menu_take_out(c, say)
+    except FAULTS as e: raise Broken(f"还原没有做完（{str(e) or '用户取消'}）")
+    if menu_state(c) != "原厂": raise Broken("菜单还原后核对不符")
+    say("菜单：原厂状态")
+
+
+def menu_status(c, say=tell):
+    identify(c, [menu_pack()]); s = menu_state(c)
+    if s == "已装载":
+        v = c.read(menu_pack()["state"])[0]; on = lambda n: "ON" if v >> n & 1 else "OFF"
+        s += f"。RAW 位深 {14 if v & 1 else 12}bit，大步长包围 {on(8)}，JPEG 画质修正 {on(16)}"
+        if (v ^ c.read(menu_pack()["arm"])[0]) & 1: s += "。RAW 位深的改动从下一张普通照片起生效"
+        if pictures(c): s += f"。还有照片在处理，暂时不能切换（{pictures(c)}）"
+    say(f"  {'menu':<10}{s}  机内菜单")
 
 
 def open_port(name):
@@ -298,7 +487,7 @@ def open_port(name):
     from serial.tools import list_ports
     if not name:
         found = [p.device for p in list_ports.comports() if (p.vid, p.pid) == (VID, PID)]
-        if len(found) != 1: raise Refuse(f"需要恰好一台处于串口模式的相机，找到 {len(found)} 台")
+        if len(found) != 1: raise Refuse(f"需要恰好一台处于串口模式的相机，找到 {len(found)} 台。每次重新连接都要先进串口模式：重做 README“首次使用”的第 1–3 步")
         name = found[0]
     s = serial.Serial(name, 115200, timeout=0.02, write_timeout=2, exclusive=True)
     try: s.dtr = True; s.rts = True
@@ -317,23 +506,30 @@ def main(argv=None):
         except (AttributeError, ValueError): pass
     try:
         if a.cmd == "list":
-            for n in all_packs(): k = load_pack(n); print(f"{n:<9}{k['title']}{'（实验）' if k['experimental'] else ''}\n         {k['note']}")
+            print(f"{'menu':<10}{menu_pack()['title']}（推荐）\n          {menu_pack()['note']}\n\n以下是单独的功能包，不能和 menu 同时装：")
+            for n in all_packs(): k = load_pack(n); print(f"{n:<10}{k['title']}{'（实验）' if k['experimental'] else ''}\n          {k['note']}")
             return 0
         if a.cmd == "load" and not a.packs: raise Refuse("请写明要装哪些功能包")
-        ks = load_packs(a.packs or all_packs())
+        menu = "menu" in a.packs or not a.packs; singles = [p for p in a.packs if p != "menu"]
+        if a.cmd == "load" and menu and singles: raise Refuse("menu 已包含这些功能，单独装 menu 即可")
+        ks = load_packs(singles if a.packs else all_packs(), together=a.cmd == "load")
         Path(a.state_dir).mkdir(parents=True, exist_ok=True)
         with open(Path(a.state_dir) / "console.log", "a") as log, open_port(a.port) as ser:
             c = Console(ser, log)
             if a.cmd == "listen":
                 t = c._read(lambda b: False, 10); tell(f"10 秒内相机自发输出 {len(t)} 字节\n{t}"); return 0
             c.sync()
-            if a.cmd == "status": do_status(c, ks)
-            elif a.cmd == "load": do_load(c, ks, a.state_dir)
-            elif a.cmd == "restore": do_restore(c, ks)
+            if a.cmd == "status":
+                do_status(c, ks)
+                if menu: menu_status(c)
+            elif a.cmd == "load": menu_load(c, a.state_dir) if menu else do_load(c, ks, a.state_dir)
+            elif a.cmd == "restore":
+                if menu: menu_restore(c, ks=ks)
+                if ks: do_restore(c, ks)
             else: check_model(c)
         return 0
     except Refuse as e: tell(f"拒绝执行，没有改动任何功能：{e}", True); return 2
-    except Broken as e: tell(f"功能可能只剩一半：{e}\n先不要拍照。能连上就再运行一次 restore；连不上就{OFF_HINT}。", True); return 4
+    except Broken as e: tell(f"功能可能只剩一半：{e}\n先不要拍照。能连上就再运行一次 restore；还不行或连不上，就{OFF_HINT}。", True); return 4
     except FAULTS as e: tell(f"通信问题：{str(e) or '用户取消'}", True); return 3
     finally:
         if a.cmd == "list": pass
