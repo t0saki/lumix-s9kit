@@ -1,0 +1,7 @@
+__pycache__/
+state/
+.venv/
+.*.log
+*.bin
+*.sqsh
+.DS_Store

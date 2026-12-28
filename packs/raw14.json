@@ -1,0 +1,57 @@
+{
+ "format": "s9kit-1",
+ "id": "raw14",
+ "title": "14-bit RAW",
+ "model": "DC-S9",
+ "fw": "0210",
+ "experimental": true,
+ "note": "静态拍照改用 14-bit 慢速读出（约 27→52 ms，果冻效应约翻倍）。连拍、运动题材、LED 灯下不要用。装载后切换一次照片风格。",
+ "anchors": [
+  [
+   "11C400000",
+   "540000CD71003C9F"
+  ],
+  [
+   "11CE00000",
+   "000000011E4A21A8"
+  ],
+  [
+   "11D300000",
+   "97C0DAC236080600"
+  ],
+  [
+   "11ED00000",
+   "B9007A9352800020"
+  ]
+ ],
+ "items": [
+  {
+   "name": "still sensor drive",
+   "addr": "11E3D0E10",
+   "old": "0000000100000000",
+   "new": "0000000000000000",
+   "kind": "data"
+  },
+  {
+   "name": "still bit depth [1]",
+   "addr": "11E3D0E20",
+   "old": "0000000C0000000E",
+   "new": "0000000E0000000E",
+   "kind": "data"
+  },
+  {
+   "name": "still bit depth [3]",
+   "addr": "11E3D0E28",
+   "old": "0000000C0000000E",
+   "new": "0000000E0000000E",
+   "kind": "data"
+  },
+  {
+   "name": "raw output bit size",
+   "addr": "11CC29600",
+   "old": "5280018152800100",
+   "new": "528001C152800100",
+   "kind": "code"
+  }
+ ]
+}
