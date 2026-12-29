@@ -98,7 +98,7 @@ def main():
     doc = dict(format="s9kit-menu-1", id="menu", title="机内菜单：RAW 位深 / 大步长包围 / JPEG 画质修正", model="DC-S9", fw="0210",
                note="在相机照片菜单最后一页加三行，随时在机内开关。装好时三项都是原厂值。",
                anchors=json.loads((PACKS / "bracket.json").read_text(encoding="utf-8"))["anchors"],
-               sym={k: f"{S[k]:X}" for k in ("state", "sync", "commit", "sel", "size", "open", "value", "str1", "ranges", "opt", "reloc", "onoff", "rawopt", "heal", "brk", "luma", "chroma")},
+               sym={k: f"{S[k]:X}" for k in ("state", "sync", "commit", "saver", "sel", "size", "open", "value", "str1", "ranges", "opt", "reloc", "onoff", "rawopt", "heal", "brk", "luma", "chroma")},
                items=[dict(group=g, name=n, addr=f"{x:X}", old=H(o), new=H(v)) for g, n, x, o, v in out])
     p = Path(sys.argv[1]) if len(sys.argv) > 1 else PACKS / "menu.json"
     p.write_text(json.dumps(doc, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")

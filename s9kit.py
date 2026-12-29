@@ -344,10 +344,12 @@ def menu_pack():
     k["items"] = [dict(i, addr=int(i["addr"], 16), old=int(i["old"], 16), new=int(i["new"], 16)) for i in k["items"]]
     k["sym"] = {n: int(v, 16) for n, v in k["sym"].items()}; y = k["sym"]
     for i in k["items"]: check_addr(i["addr"])
-    bits = (0, 1); k["state"], k["arm"] = y["state"], y["state"] + 8
+    bits = (0, 1); k["state"], k["arm"], k["save"] = y["state"], y["state"] + 8, y["state"] + 16
     # words that change while the menu is in use: address -> (stock, allowed values)
     k["vars"] = {k["state"]: (0, {a | b << 8 | c << 16 for a in bits for b in bits for c in bits}),
                  k["arm"]: (0, {0, 1, 0x100, 0x101}),  # byte 0: RAW depth in use, byte 1: rows may be put back after a power-on
+                 # menu loaded from the SD card: byte 0: settings are saved to the card, 1: not saved yet, 2: a job is queued
+                 k["save"]: (0, {a | b << 8 | c << 16 for a in bits for b in bits for c in bits}),
                  0x11C645CF8: (0x11D848888, {0x11D848888, y["brk"]}), 0x11D33A858: (0x11E5772D8, {0x11E5772D8, y["luma"]}),
                  0x11D33A860: (0x11E5771D8, {0x11E5771D8, y["chroma"]})}
     return k
@@ -397,6 +399,10 @@ def menu_take_out(c, say=tell):
         if left: raise Broken("可能没有还原：" + "、".join(f"{i['addr']:X}" for i in left))
     v = c.read(k["arm"])[0]
     if v not in k["vars"][k["arm"]][1]: raise Broken(f"{k['arm']:X} 是未知值")
+    for n in range(20):                               # a queued job runs our code: let it finish
+        if not c.read(k["save"])[0] >> 16 & 1: break
+        time.sleep(0.5)
+    else: raise Refuse(f"相机还在把设置存到 SD 卡，请稍后再试。一直这样就正常开机、进一次照片菜单再退出，然后重试；或者{OFF_HINT}")
     if v >> 8: c.put(k["arm"], v & 1)                 # first of all: our code must not put the rows back
     stop(undo(c, part("rows"))); stop(undo(c, part("hook")))
     if dirty:                                         # old jumps may still sit in an instruction cache: never clear the code before this

@@ -11,6 +11,8 @@ except ImportError: unicorn = None
 
 SCREEN, TABLE, PICTURES = 0x10FA3C510, 0x116527A30, 0x116832950
 READ, ALLOC, FREE, DELAY = 0x11CB246A0, 0x11CA5EEE0, 0x11CA5EF00, 0x11C337B9C
+WRITE_FILE, POST_JOB, MENU_COMMIT = 0x11CB245C0, 0x11CBE9810, 0x11C60E3C0
+UIROW = 0x116527A20
 BODY, BUF, STACK, RET = 0x200000, 0x300000, 0x400000, 0x500000
 
 
@@ -24,7 +26,7 @@ class Files(unittest.TestCase):
 @unittest.skipUnless(unicorn, "needs unicorn")
 class Card(unittest.TestCase):
     def setUp(self):
-        self.k = s9kit.menu_pack(); self.dat = build_card.dat(); self.mem = {}
+        self.cfg = None; self.k = s9kit.menu_pack(); self.dat = build_card.dat(); self.mem = {}
         for i in self.k["items"]: self.mem[i["addr"]] = i["old"]
         for a, v in self.k["anchors"]: self.mem[a] = v
         for a, (stock, _) in self.k["vars"].items(): self.mem[a] = stock
@@ -51,11 +53,12 @@ class Card(unittest.TestCase):
         auto = (ROOT / "card" / "S9AUTO.BIN").read_bytes(); u.mem_write(BODY, auto)
         reg = lambda n: u.reg_read(getattr(A, f"UC_ARM64_REG_{n}")); put = lambda n, v: u.reg_write(getattr(A, f"UC_ARM64_REG_{n}"), v)
         def stock(_, a, *__):
-            if a == ALLOC: self.log.append("alloc"); put("X0", alloc)
+            if a == ALLOC: self.log.append("alloc"); self.assertEqual(reg("W0"), 0x1840); put("X0", alloc)      # the pool holds 0x4000
             elif a == FREE: self.log.append("free"); self.assertEqual(reg("X0"), BUF)
             elif a == READ:
-                self.log.append("read"); self.assertEqual(bytes(u.mem_read(reg("X0"), 13)), b"A:\\S9KIT.DAT\0"); self.assertEqual(reg("X1"), BUF)
-                d = self.dat[:reg("W2")] if self.dat is not None else b""; u.mem_write(BUF, d); put("X0", len(d) or 0xFFFFFFFF)
+                name = bytes(u.mem_read(reg("X0"), 13)); self.log.append({b"A:\\S9KIT.DAT\0": "read", b"A:\\S9KIT.CFG\0": "cfg"}[name])
+                d = (self.dat if self.log[-1] == "read" else self.cfg) or b""; d = d[:reg("W2")]; self.assertEqual(reg("X1"), BUF + 0x1800 * (self.log[-1] == "cfg"))
+                self.assertLessEqual(reg("X1") + reg("W2"), BUF + 0x1840); u.mem_write(reg("X1"), d); put("X0", len(d) or 0xFFFFFFFF)
             elif a == DELAY:
                 self.log.append(reg("W0"))
                 for x in list(late):
@@ -77,9 +80,11 @@ class Card(unittest.TestCase):
     @property
     def total(self):
         """Writes of a complete load: the blob and every record that changes something."""
-        n, r = struct.unpack_from("<II", self.dat, 24); recs = struct.iter_unpack("<4Q", self.dat[32 + n:]); return n // 8 + sum(o != w and not f & 1 for _, o, w, f in recs)
+        n, r = struct.unpack_from("<II", self.dat, 24); recs = list(struct.iter_unpack("<4Q", self.dat[32 + n:])); state = next(w for _, _, w, f in recs if f & 8)
+        return n // 8 + sum(o != w and not f & 1 and not (f & 16 and not state >> 8 * (f >> 8) & 1) for _, o, w, f in recs)
     def now(self, a): return struct.unpack("<Q", self.u.mem_read(a, 8))[0]
-    def same(self): self.assertEqual({a: self.now(a) for a in self.mem}, self.mem)
+    def after(self): return {a: self.now(a) for a in self.mem}
+    def same(self): self.assertEqual(self.after(), self.mem)
 
     def loaded(self, on=()):
         for i in self.k["items"]: self.assertEqual(self.now(i["addr"]), i["new"], hex(i["addr"]))
@@ -88,7 +93,7 @@ class Card(unittest.TestCase):
             stock, ok = self.k["vars"][a]; self.assertEqual(self.now(a) != stock, f in on); self.assertIn(self.now(a), ok)
 
     def test_loads(self):
-        self.assertEqual(self.go(), 0); self.loaded(); self.assertEqual(self.log, ["alloc", "read", 1000, "free"])
+        self.assertEqual(self.go(), 0); self.loaded(); self.assertEqual(self.log, ["alloc", "read", "cfg", 1000, "free"])
         first = self.writes.index; order = [i["addr"] for g in ("code", "data", "hook", "rows") for i in s9kit.part(g)]
         self.assertEqual(sorted(order, key=first), order); self.assertEqual(self.writes[-1], self.k["arm"] + 1); self.assertEqual(len(self.writes), self.total + 1)
         for a in set(self.writes): s9kit.check_addr(a & ~7)
@@ -128,10 +133,88 @@ class Card(unittest.TestCase):
 
     def test_waits_while_the_camera_is_busy(self):
         for a, v in ((SCREEN, 0x1002 << 16), (SCREEN, 0x1011 << 16), (SCREEN, 0x1012 << 16), (TABLE, 0x10F9F6000), (TABLE, 0x10F9F6010), (PICTURES, 1), (PICTURES + 0xF8, 1 << 56)):
-            self.setUp(); self.assertEqual(self.go(busy={a: (v, 7)}), 0); self.loaded(); self.assertEqual(self.log, ["alloc", "read"] + [50] * 7 + [1000, "free"])
+            self.setUp(); self.assertEqual(self.go(busy={a: (v, 7)}), 0); self.loaded(); self.assertEqual(self.log, ["alloc", "read", "cfg"] + [50] * 7 + [1000, "free"])
             self.setUp(); self.assertEqual(self.go(busy={a: (v, 999)}), 6); self.assertEqual(self.writes, [])
         for a, v in ((SCREEN, 0x1003 << 16), (SCREEN, 0x1013 << 16), (SCREEN, 0x1010 << 16), (TABLE, 0x10F9F6020), (TABLE, 0x10F9F5FF0)):
             self.setUp(); self.mem[a] = v; self.assertEqual(self.go(), 0)
+
+    def test_saved_settings(self):
+        y, v = self.k["sym"], self.k["vars"]; on = {0x11C645CF8: (1, y["brk"]), 0x11D33A858: (2, y["luma"]), 0x11D33A860: (2, y["chroma"])}
+        def check(want):
+            self.assertEqual(self.go(), 0); m = self.after(); self.assertEqual(m[self.k["state"]], want)
+            for a, (n, new) in on.items(): self.assertEqual(m[a], new if want >> 8 * n & 1 else v[a][0])
+            self.assertTrue(all(m[a] in ok for a, (_, ok) in v.items()))
+        def cfg(s): return struct.pack("<4sIII", b"S9KC", s, s ^ 0xFFFFFFFF, 0)
+        for default in ((), ("raw14",), ("bracket", "jpegfix")):
+            self.dat = build_card.dat(default); d = sum(1 << 8 * build_card.FEATURES.index(f) for f in default)
+            for n in range(8):
+                s = n & 1 | (n >> 1 & 1) << 8 | (n >> 2) << 16; self.cfg = cfg(s); check(s)
+            for bad in (None, cfg(1)[:15], cfg(1) + b"x", b"S9KD" + cfg(1)[4:], cfg(1)[:8] + cfg(0)[8:], cfg(2), cfg(0x01000000), cfg(0xFFFFFFFF), bytes(16)):
+                self.cfg = bad; check(d)
+
+    def test_menu_saves_changes(self):
+        self.assertEqual(self.go(), 0); u, k = self.u, self.k; y = k["sym"]; saves = k["save"]
+        reg = lambda n: u.reg_read(getattr(A, f"UC_ARM64_REG_{n}")); put = lambda n, v: u.reg_write(getattr(A, f"UC_ARM64_REG_{n}"), v)
+        for p in {a & ~0xFFF for a in (WRITE_FILE, POST_JOB, MENU_COMMIT)}:
+            try: u.mem_map(p, 0x1000)
+            except unicorn.UcError: pass
+        try: u.mem_map(UIROW & ~0xFFF, 0x1000)
+        except unicorn.UcError: pass
+        files, jobs, st = [], [], dict(post=0, write=[], during=None)
+        def stock(_, a, *__):
+            put("PC", reg("X30"))
+            if a == POST_JOB:
+                self.assertEqual((reg("X0"), reg("X1"), reg("X2")), (y["saver"], 0, 0)); self.assertEqual(bytes(u.mem_read(reg("X3"), 4)), bytes(4))
+                if not st["post"]: jobs.append(1)
+                r = st["post"]
+                for n in range(18): put(f"X{n}", 0xDEAD0000 + n)
+                put("X0", r)
+            elif a == WRITE_FILE:
+                self.assertEqual(bytes(u.mem_read(reg("X0"), 13)), b"A:\\S9KIT.CFG\0"); d = bytes(u.mem_read(reg("X1"), reg("W2"))); r = st["write"].pop(0) if st["write"] else 16
+                if r == 16: files.append(d)
+                if st["during"] is not None: s, st["during"] = st["during"], None; u.mem_write(k["state"], bytes([s])); u.mem_write(saves + 1, b"\1")
+                for n in range(18): put(f"X{n}", 0xDEAD0000 + n)
+                put("X0", r)
+            elif a == DELAY: waits.append(reg("W0"))
+        waits = []
+        for a in (WRITE_FILE, POST_JOB, DELAY): u.hook_add(unicorn.UC_HOOK_CODE, stock, begin=a, end=a)
+        u.mem_write(MENU_COMMIT, b"\xc0\x03\x5f\xd6")
+        def run(pc, top=0x1800):
+            for n in range(29): put(f"X{n}", 0x1000 + n)
+            put("X29", 29); put("SP", STACK + top); put("X30", RET); u.emu_start(pc, RET, count=100000)
+            self.assertEqual([reg(f"X{n}") for n in range(19, 29)] + [reg("X29"), reg("SP")], [0x1000 + n for n in range(19, 29)] + [29, STACK + top])
+        def run_part(pc): put("SP", STACK + 0x1800); put("X30", RET); u.emu_start(pc, RET, count=100000)
+        def choose(row, v, sp=0x1000): u.mem_write(UIROW + 2, struct.pack("<HH", 0x301 + row, v)); run(y["commit"], sp); self.assertEqual([reg(f"X{n}") for n in range(8)], [0x1000 + n for n in range(8)])
+        def job(): jobs.pop(); run(y["saver"]); self.assertEqual(reg("X0"), 0)
+        flags = lambda: bytes(u.mem_read(saves, 3)); cfg = lambda s: struct.pack("<4sIII", b"S9KC", s, s ^ 0xFFFFFFFF, 0)
+        self.assertEqual(flags(), b"\1\0\0")
+        choose(0, 0); self.assertEqual((jobs, flags()), ([], b"\1\0\0"))                         # nothing changed: nothing written
+        choose(1, 1); self.assertEqual((jobs, flags()), ([1], b"\1\1\1")); choose(2, 1); self.assertEqual(jobs, [1])   # one job for both
+        job(); self.assertEqual((files, flags()), ([cfg(0x10100)], b"\1\0\0"))
+        choose(1, 0); st["during"] = 1; job(); self.assertEqual(files[1:], [cfg(0x10000), cfg(0x10001)]); self.assertEqual(flags(), b"\1\0\0")
+        choose(0, 0); st["write"] = [0x80000001, 5]; job(); self.assertEqual((files[3:], waits), ([cfg(0x10000)], [100, 100]))
+        choose(1, 1); st["write"] = [0x80000001] * 6; waits.clear(); job(); self.assertEqual((len(files), len(waits), flags()), (4, 5, b"\1\1\0"))
+        choose(1, 1); self.assertEqual(jobs, [1]); job(); self.assertEqual(files[4:], [cfg(0x10100)])   # tried again although unchanged
+        st["post"] = 0xFFFFFFFF; choose(1, 0); self.assertEqual((jobs, flags()), ([], b"\1\1\0")); st["post"] = 0; choose(1, 0); job(); self.assertEqual(files[5:], [cfg(0x10000)])
+        rows = 0x10F9F6000; mine = u.mem_read(rows, 8); u.mem_write(saves, b"\1\0\1")                # switched off in the middle of a save
+        choose(1, 1); self.assertEqual(jobs, []); u.mem_write(saves, b"\1\0\1"); u.mem_write(rows, b"\xff\xff" + bytes(6))
+        put("X0", 5); u.emu_start(y["str1"], 0x11E7EB204, count=2000); put("SP", STACK + 0x1800); self.assertEqual(u.mem_read(rows, 8), mine); self.assertEqual(flags(), b"\1\1\0")
+        choose(1, 1); job(); self.assertEqual(files.pop(), cfg(0x10100)); choose(1, 0); job(); files.pop()
+        for depth in range(1, 200):                                                             # a choice at every point of a running job
+            u.mem_write(k["state"], bytes(3)); u.mem_write(saves, b"\1\1\1"); jobs.clear(); files.clear(); hit = []
+            def interrupt(_, a, *__):
+                if hit or not y["saver"] <= a < y["sel"]: return
+                n[0] += 1
+                if n[0] == depth: hit.append(a); u.emu_stop()
+            n = [0]; h = u.hook_add(unicorn.UC_HOOK_CODE, interrupt); run_part(y["saver"]); u.hook_del(h)
+            if not hit: break
+            ctx = u.context_save(); choose(0, 1); u.context_restore(ctx); u.emu_start(hit[0], RET, count=100000)
+            while jobs: job()
+            self.assertEqual((files[-1], flags()), (cfg(1), b"\1\0\0"), hex(hit[0]))
+        self.assertGreater(depth, 20); u.mem_write(k["state"], bytes([0, 0, 1])); files[:] = [cfg(0x10000)] * 6
+        u.mem_write(saves, b"\0"); choose(1, 1); self.assertEqual((jobs, len(files), flags()), ([], 6, b"\0\0\0"))    # loaded by cable
+        self.assertEqual(bytes(u.mem_read(0x11C645CF8, 8)), struct.pack("<Q", y["brk"])); self.cfg = files[-1]
+        self.setUp(); self.cfg = files[-1]; self.assertEqual(self.go(), 0); self.assertEqual(self.after()[k["state"]], 0x10000)
 
     def test_undo(self):
         """A word that does not hold its value: everything goes back."""

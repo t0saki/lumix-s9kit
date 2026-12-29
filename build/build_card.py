@@ -5,7 +5,8 @@
 
     python build/build_card.py [--on raw14,bracket,jpegfix] [--out DIR]
 
---on: features that are already on after a cold start. Without it all three start at stock values.
+--on: features that are on at a cold start as long as the menu has not saved other settings to S9KIT.CFG on the card.
+Without it all three start at stock values.
 The files are for an SD autostart base (LUMIX S9 firmware 2.1) that the owner installs separately; none is included here.
 Assembling needs GNU binutils for aarch64; `--dat` rewrites only S9KIT.DAT and needs nothing but Python.
 """
@@ -16,7 +17,7 @@ HERE = Path(__file__).resolve().parent; sys.path.insert(0, str(HERE.parent)); CR
 import s9kit
 
 FEATURES = ("raw14", "bracket", "jpegfix")            # order of the state bytes
-LOOK, SYNC, HASH = 1, 2, 4                            # record flags, see card.S
+LOOK, SYNC, HASH, STATE, IF_ON = 1, 2, 4, 8, 16                            # record flags, see card.S
 
 
 def fnv(b):
@@ -47,18 +48,18 @@ def dat(on=()):
     group = lambda g: [(i["addr"], i["old"], i["new"], 0) for i in s9kit.part(g)]
     rec += stock_tables(blob, base, y) + [(k["arm"], 0, 0, LOOK)]
     rec += group("data")
-    rec += [(k["state"], 0, sum(1 << 8 * FEATURES.index(f) for f in on), 0)]
+    rec += [(k["state"], 0, sum(1 << 8 * FEATURES.index(f) for f in on), STATE), (k["save"], 0, 1, 0)]
     for a, (stock, ok) in k["vars"].items():          # the same pointers the menu itself switches
-        if a > k["arm"] or a < k["state"]:
+        if a not in (k["state"], k["arm"], k["save"]):
             f = "bracket" if a == 0x11C645CF8 else "jpegfix"
-            rec.append((a, stock, next(v for v in ok if v != stock) if f in on else stock, 0))
+            rec.append((a, stock, next(v for v in ok if v != stock), IF_ON | FEATURES.index(f) << 8))
     rec += group("hook")
     rows = group("rows"); rec += [(*rows[0][:3], SYNC)] + rows[1:]   # last; then card.S sets the byte that lets the menu put them back
     for a, old, new, f in rec:
         if old != new and not f & LOOK: s9kit.check_addr(a)
     assert len({r[0] for r in rec}) == len(rec) and k["arm"] == 0x11C339108   # fixed in card.S
     body = blob + b"".join(struct.pack("<4Q", *r) for r in rec); out = struct.pack("<4sIIIQII", b"S9KT", len(body), fnv(body), 0x210, base, len(blob), len(rec)) + body
-    assert len(out) <= 0x1000, len(out)
+    assert len(out) <= 0x1800, len(out)
     return out
 
 

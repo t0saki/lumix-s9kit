@@ -5,7 +5,9 @@
 // Any mismatch, a missing file or a menu that is already there: nothing is written and the camera starts as usual.
 // S9KIT.DAT: magic, payload bytes, FNV-1a of the payload, firmware | blob address (8), blob bytes, record count |
 //            blob, then records {address, old, new, flags}. Flags: 1 = only look, before writing; 2 = sync caches first;
-//            4, with 1: old = length and new = FNV-1a of a stock table.
+//            4, with 1: old = length and new = FNV-1a of a stock table; 8: the three on/off bytes, taken from S9KIT.CFG if
+//            that is valid; 16: only if on/off byte (flags >> 8) is 1, else the old value stays.
+// S9KIT.CFG, written by the menu: "S9KC", on/off bytes, the same inverted, 0.
     .equ CARD_READ, 0x11CB246A0       // stock: (name, buffer, max) -> bytes read
     .equ ALLOC, 0x11CA5EEE0
     .equ FREE, 0x11CA5EF00
@@ -15,7 +17,7 @@
     .equ MOVED, 0x10F9F6010           // the table whose start becomes our rows
     .equ PICTURES, 0x116832950        // use counts of still pictures, 256 bytes
     .equ ARM, 0x11C339109             // 1 = the menu may put its own rows back
-    .equ SIZE, 0x1000
+    .equ SIZE, 0x1800
     .equ TRIES, 200                   // x 50 ms
     .macro CALL f
     ldr x16, =\f
@@ -35,7 +37,7 @@ entry:
     b.ne out
     cbz x1, out
     mov w28, #3
-    mov w0, #SIZE
+    mov w0, #SIZE + 0x40
     CALL ALLOC
     cbz x0, out
     mov x19, x0
@@ -69,6 +71,48 @@ entry:
     add x25, x24, x22, lsl #5        // end of the records
     cmp x25, x7
     b.ne free
+// --- settings the menu saved last time, else the ones in the file
+    adr x0, cfg
+    add x1, x19, #0x1000
+    add x1, x1, #SIZE - 0x1000
+    mov w2, #0x20
+    CALL CARD_READ
+    mov w28, #4
+    mov w26, #-1                     // no saved settings
+    cmp w0, #16
+    b.ne 1f
+    add x1, x19, #0x1000
+    add x1, x1, #SIZE - 0x1000
+    ldp w2, w3, [x1]
+    ldr w4, [x1, #8]
+    ldr w5, =0x434B3953              // "S9KC"
+    cmp w2, w5
+    b.ne 1f
+    mvn w4, w4
+    cmp w3, w4
+    b.ne 1f
+    tst w3, #0xfefefefe
+    b.ne 1f
+    lsr w4, w3, #24
+    cbnz w4, 1f
+    mov w26, w3
+1:  mov x1, x24
+2:  ldr w5, [x1, #0x18]
+    tbz w5, #3, 3f
+    cmn w26, #1
+    b.ne 4f
+    ldr w26, [x1, #0x10]
+4:  str x26, [x1, #0x10]
+3:  tbz w5, #4, 5f
+    lsr w4, w5, #5                   // (flags >> 8) * 8, the low bits do not count in a shift by register
+    and w4, w4, #0x18
+    lsr w4, w26, w4
+    tbnz w4, #0, 5f
+    ldr x3, [x1, #8]
+    str x3, [x1, #0x10]
+5:  add x1, x1, #0x20
+    cmp x1, x25
+    b.lo 2b
 // --- look only: the gap is empty and every word is stock. Part of the program is loaded late in the start, so words may
 //     need time to appear; then look again a second later, when the camera is surely done with loading them.
     mov w27, #0                      // looks so far
@@ -250,5 +294,6 @@ sync:
     isb
     ret
 name: .asciz "A:\\S9KIT.DAT"
+cfg: .asciz "A:\\S9KIT.CFG"
     .balign 8
     .ltorg

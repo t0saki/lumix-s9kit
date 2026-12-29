@@ -10,7 +10,7 @@ from mock_camera import MockCamera
 K = s9.menu_pack(); Y = K["sym"]; SINGLES = [s9.load_pack(n) for n in s9.all_packs()]
 STOCK = {i["addr"]: i["old"] for k in (*SINGLES, K) for i in k["items"]} | dict(K["anchors"]) | {a: v[0] for a, v in K["vars"].items()} | {s9.SLOT: s9.PMU_OFF}
 NEW = STOCK | {i["addr"]: i["new"] for i in K["items"]} | {K["arm"]: 0x100}
-ALL_ON = NEW | {K["state"]: 0x010101, K["arm"]: 0x101} | {a: next(v for v in ok if v != stock) for a, (stock, ok) in list(K["vars"].items())[2:]}
+ALL_ON = NEW | {K["state"]: 0x010101, K["arm"]: 0x101, K["save"]: 1} | {a: next(v for v in ok if v != stock) for a, (stock, ok) in list(K["vars"].items())[3:]}
 CODE, HOOKS, ROWS = ({i["addr"]: i for i in s9.part(g)} for g in ("code", "hook", "rows")); quiet = lambda *_: None
 
 
@@ -141,6 +141,15 @@ class Menu(unittest.TestCase):
         for i in s9.part("data", "hook", "rows"): c = Direct(STOCK | {i["addr"]: 0x1234}); self.refused(c, self.load, c)
         for poke in ({s9.SCREEN: 0x10020025}, {s9.PICTURES: 1}, {next(iter(HOOKS)): 0x1234}, {K["state"]: 7}, {s9.SLOT: 1}, {Y["commit"] & ~7: 0}):
             c = Direct(ALL_ON | poke); self.refused(c, s9.menu_restore, c, quiet)
+
+    def test_restore_waits_for_a_save_to_the_card(self):
+        c = Direct(ALL_ON | {K["save"]: 0x10101}); n = []; read = c.read
+        def finishes(a, *k):
+            if a == K["save"]: n.append(a)
+            if len(n) == 3: c.mem[K["save"]] = 1
+            return read(a, *k)
+        c.read = finishes; s9.menu_restore(c, quiet); self.assertEqual(c.mem, STOCK)
+        c = Direct(ALL_ON | {K["save"]: 0x10101}); self.refused(c, s9.menu_restore, c, quiet)
 
     def test_log_line_or_lost_answer_during_cache_sync(self):
         for mem, f, end in ((STOCK, self.load, NEW), (ALL_ON, lambda c: s9.menu_restore(c, quiet), STOCK)):

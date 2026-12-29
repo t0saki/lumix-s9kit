@@ -91,18 +91,21 @@ Single packs work the same way, for example `load bracket jpegfix` and `restore 
 
 With the "State 8" base of [latent-venus](https://github.com/wlxz-v/latent-venus) already installed in the camera, the menu can load itself after a full power loss, without a computer.
 
-> **The base is not part of this project.** Install and remove it by its own instructions. It writes the camera's flash and **can brick the camera**; we cannot help with that. Our card pack writes RAM only.
-> So far it has run only in an emulator and in offline tests. The calling interface follows that project's published packs; it has **not been tried with the real base or on a real camera**.
+> **The base is not part of this project.** Install and remove it by its own instructions. It writes the camera's flash and **can brick the camera**; we cannot help with that. Our card pack does not write flash, only RAM and one small file on the SD card.
+> The calling interface follows that project's published packs. It has been **tried with the real base on one camera only**: the menu loads and all three features work.
 
 1. Make sure the menu itself works on your camera first, using `uv run up.py`.
 2. Copy `S9AUTO.BIN` and `S9KIT.DAT` from `card/` to the root of the SD card. A card holds only one `S9AUTO.BIN`, so this **cannot be combined with that project's own menu or other autostart packs**.
 3. Switch off, leave the battery out for at least a minute, put it back and switch on normally. Give it a few seconds before opening the menu. After a shorter wait the menu loaded by computer may still be there, so you cannot tell whether the card did it.
 
-- After a full power loss the three items return to the values set on the card, all off by default. To start with some of them on: `uv run build/build_card.py --dat --on raw14,bracket,jpegfix` (leave out what you do not want), then copy the new `S9KIT.DAT`.
+- **Settings are remembered.** A change in the menu is saved to `S9KIT.CFG` (16 bytes) on the card and read back at the next start after a full power loss. Wait a second or two before switching off.
+- The settings belong to the card: copy this file along when you change cards. Without a card, or with a locked or full one, nothing is saved but the change still applies; insert a card and confirm an option in the menu once more to save it.
+- Without a valid `S9KIT.CFG` the starting values apply, all three off by default. To change them: `uv run build/build_card.py --dat --on raw14,bracket,jpegfix` (leave out what you do not want), then copy the new `S9KIT.DAT`.
+- When updating, replace `S9AUTO.BIN` and `S9KIT.DAT` together. A menu loaded by computer does not save settings to the card.
 - The firmware and every old value are checked first. On any mismatch nothing is written and the camera starts as usual, without the three rows.
 - It does not load on top of single packs such as `bracket` or `jpegfix`. While the photo menu is open or a picture is being processed, it waits for a while.
 - **If the camera misbehaves at start: switch off, take out the card and the battery, wait a minute and start without the card.**
-- To stop using it, delete the two files and take the battery out once more. Formatting the card deletes them too.
+- To stop using it, delete these files and take the battery out once more. Formatting the card deletes them too.
 
 ## Undo
 
@@ -134,12 +137,12 @@ If anything looks wrong, switch off and leave the battery out for at least a min
 
 | | Matches the 2.1 image | Original function executed | Whole firmware in emulator | Real-camera reports from other projects | This project on a real camera |
 |---|---|---|---|---|---|
-| camera menu | ✅ | ✅ equals stock when off and the matching single pack when on; for RAW, every partly written state equals stock | ✅ rows, switching, help, touch, My Menu, both languages and power off/on; cannot produce photos | none | pending |
-| bracket | ✅ | ✅ nine steps | ✅ all three steps chosen in the menu; the computed offsets are as designed | none | pending |
+| camera menu | ✅ | ✅ equals stock when off and the matching single pack when on; for RAW, every partly written state equals stock | ✅ rows, switching, help, touch, My Menu, both languages and power off/on; cannot produce photos | none | ✅ reported by the owner: loaded by the SD card pack, all three features work; no measurements recorded |
+| bracket | ✅ | ✅ nine steps | ✅ all three steps chosen in the menu; the computed offsets are as designed | none | ✅ reported by the owner: works when switched on in the menu; shutter speeds of the frames not checked |
 | jpegfix | ✅ | — | ✅ no errors; cannot produce photos | the luma table equals a published patch whose author reports success; the chroma order is our own | ✅ tables in the JPEG are in the corrected order |
 | raw14 | ✅ | — | ✅ no errors; cannot produce photos | two authors report success, no public raw files | ✅ 14-bit files decode normally; bands on a flickering screen are 1.92× as dense as in a 12-bit shot at the same settings, matching the slower readout (52 / 27 ms = 1.93) |
 | raw14auto | ✅ | ✅ selector, 20 mode values and every partly written state | ✅ no errors; drive modes chosen in the menu give the expected mode values; cannot produce photos | none | pending |
-| SD card pack | ✅ | — | ✅ loads at a cold start, all 353 words compared; a test stub stands in for the base. Damaged files, foreign values, repeated loading and undo were tested offline with stand-ins for the stock functions | none | pending |
+| SD card pack | ✅ | — | ✅ loads at a cold start, all 353 words compared; a test stub stands in for the base. Saving a changed setting to the card, reading it back at the next cold start, and changing one without a card all work. Damaged files, foreign values, repeated loading and undo were tested offline with stand-ins for the stock functions | none | ✅ reported by the owner: loads the menu with the real base, all three features work. Remembered settings: pending |
 | loader | — | ✅ full load, status and restore against the original console code | fault tests on a simulated serial port; for the menu, a cut at every single write followed by restore | none | pending |
 
 ## Development
