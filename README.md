@@ -41,9 +41,10 @@ For use without the menu; switching needs the computer. They **cannot be combine
 
 ## When packs go away
 
-- **Switching off with the power lever may not remove them.** In an emulator the menu and its settings survive off/on; on a real camera this is unconfirmed.
-- **Taking the battery out removes everything**, and you need the computer to load it again.
-- **To return to stock:** switch off and leave the battery out for at least a minute, or connect again and run `restore` (see [Undo](#undo)).
+- **Switching off with the power lever may not remove them.** In an emulator the menu and its settings survive off/on, so do not treat switching off as a way back to stock.
+- **They are gone after the camera has been off for a longer time** (seen on a real camera; how long is not measured yet). Load them again when that happens.
+- **Taking the battery out removes everything**, and you need the computer to load it again (with the SD card pack, the next start loads it).
+- **To return to stock:** switch off and leave the battery out for at least a minute, or connect again and run `restore` (see [Undo](#undo)). **With the SD card pack, take the card out first**, or the next start loads the menu again. The same goes for firmware updates.
 - Return to stock before a firmware update. The tool refuses to work with any other version.
 
 ## Setup (Mac, once)
@@ -74,32 +75,51 @@ The tool's messages are currently in Chinese.
 
 ## Loading the menu
 
-Repeat steps 1–3, then:
+Go through First use once. After that, one command is enough; follow its prompts (in Chinese: start with the three keys held, plug in, then replug once):
 
 ```sh
-uv run s9kit.py load menu
+uv run up.py
 ```
+
+It runs steps 1–3 and `load menu` with all their checks and stops at the first problem. By hand: repeat steps 1–3, then run `uv run s9kit.py load menu`.
 
 This takes a minute or two. Do not unplug or use the camera meanwhile. When USB mode is back to normal, **leave the camera on, unplug and shoot**. The card is not available while connected.
 
 Single packs work the same way, for example `load bracket jpegfix` and `restore bracket`.
 
+## Loading at power-on (SD card pack, experimental)
+
+With the "State 8" base of [latent-venus](https://github.com/wlxz-v/latent-venus) already installed in the camera, the menu can load itself after a full power loss, without a computer.
+
+> **The base is not part of this project.** Install and remove it by its own instructions. It writes the camera's flash and **can brick the camera**; we cannot help with that. Our card pack writes RAM only.
+> So far it has run only in an emulator and in offline tests. The calling interface follows that project's published packs; it has **not been tried with the real base or on a real camera**.
+
+1. Make sure the menu itself works on your camera first, using `uv run up.py`.
+2. Copy `S9AUTO.BIN` and `S9KIT.DAT` from `card/` to the root of the SD card. A card holds only one `S9AUTO.BIN`, so this **cannot be combined with that project's own menu or other autostart packs**.
+3. Switch off, leave the battery out for at least a minute, put it back and switch on normally. Give it a few seconds before opening the menu. After a shorter wait the menu loaded by computer may still be there, so you cannot tell whether the card did it.
+
+- After a full power loss the three items return to the values set on the card, all off by default. To start with some of them on: `uv run build/build_card.py --dat --on raw14,bracket,jpegfix` (leave out what you do not want), then copy the new `S9KIT.DAT`.
+- The firmware and every old value are checked first. On any mismatch nothing is written and the camera starts as usual, without the three rows.
+- It does not load on top of single packs such as `bracket` or `jpegfix`. While the photo menu is open or a picture is being processed, it waits for a while.
+- **If the camera misbehaves at start: switch off, take out the card and the battery, wait a minute and start without the card.**
+- To stop using it, delete the two files and take the battery out once more. Formatting the card deletes them too.
+
 ## Undo
 
 For stock behaviour alone, switch the three items off and take one ordinary photo. To remove the menu as well, either:
 
-- switch off and leave the battery out for at least a minute (easiest), or
+- switch off and leave the battery out for at least a minute (easiest; with the SD card pack, first take the card out or delete `S9AUTO.BIN` and `S9KIT.DAT` from it), or
 - **repeat steps 1–3 of First use** (needed after every reconnect, otherwise the computer does not find the camera), then run `uv run s9kit.py restore`. It takes up to two minutes; do not unplug meanwhile.
 
 ## Checking the result
 
-- **menu**: with all three items off, find the rows and take a normal picture. Take one single shot and one burst, wait for the card light to go out, and make sure the options can be changed; **if they never change, stop using it** and take the battery out. Then switch the camera off and on and look again. **If the rows are gone, stop using it** and take the battery out.
+- **menu**: with all three items off, find the rows and take a normal picture. Take one single shot and one burst, wait for the card light to go out, and make sure the options can be changed; **if they never change, stop using it** and take the battery out. Then switch the camera off and on and look again. Rows that are gone after a longer time off are normal: load again. **If they are gone right after a quick off and on, stop using it** and take the battery out.
 - **first shot after a change**: choose 14bit, touch nothing else, take one picture and check its bit depth. If it is still 12, switch Photo Style once and try again. The same applies to JPEG Table Fix.
 - **bracket**: in A mode at a fixed aperture, shoot `3•1/3`. Shutter speeds should differ by 4×, for example 1/100, 1/400, 1/25. `3•2/3` gives 8×, `5•1/3` about 2.8× per step. Stay clear of the shutter speed limits.
 - **14-bit**: `exiftool -BitsPerSample FILE.RW2` should print 14. If it prints 12, switch off and on once. Under flickering LED light at 1/2000 s, the number of bands should nearly double. Check that your raw converter shows normal colours.
 - **jpegfix**: compare the same scene before and after for block artefacts.
 
-If anything looks wrong, switch off and leave the battery out for at least a minute.
+If anything looks wrong, switch off and leave the battery out for at least a minute. With the SD card pack, take the card out as well.
 
 ## Safeguards
 
@@ -119,16 +139,17 @@ If anything looks wrong, switch off and leave the battery out for at least a min
 | jpegfix | ✅ | — | ✅ no errors; cannot produce photos | the luma table equals a published patch whose author reports success; the chroma order is our own | ✅ tables in the JPEG are in the corrected order |
 | raw14 | ✅ | — | ✅ no errors; cannot produce photos | two authors report success, no public raw files | ✅ 14-bit files decode normally; bands on a flickering screen are 1.92× as dense as in a 12-bit shot at the same settings, matching the slower readout (52 / 27 ms = 1.93) |
 | raw14auto | ✅ | ✅ selector, 20 mode values and every partly written state | ✅ no errors; drive modes chosen in the menu give the expected mode values; cannot produce photos | none | pending |
+| SD card pack | ✅ | — | ✅ loads at a cold start, all 353 words compared; a test stub stands in for the base. Damaged files, foreign values, repeated loading and undo were tested offline with stand-ins for the stock functions | none | pending |
 | loader | — | ✅ full load, status and restore against the original console code | fault tests on a simulated serial port; for the menu, a cut at every single write followed by restore | none | pending |
 
 ## Development
 
 ```sh
-pip install pyserial                 # plus unicorn for the original-console tests
+pip install pyserial                 # plus unicorn for the original-console and SD card pack tests
 tests/run.sh
 ```
 
-`build/` regenerates and checks the packs from your own unpacked 2.1 partitions: set `S9_IMAGE_DIR` and run `build/build_packs.py` and `build/build_menu.py` (needs binutils for aarch64), then `build/check_*.py` (see `build/image.py`). Without an image, `test_real_shell` is skipped. This repository contains no firmware and does not explain how to unpack it.
+`build/` regenerates and checks the packs from your own unpacked 2.1 partitions: set `S9_IMAGE_DIR` and run `build/build_packs.py`, `build/build_menu.py` and `build/build_card.py` (needs binutils for aarch64; after a menu change `card/` must be rebuilt), then `build/check_*.py` (see `build/image.py`). Without an image, `test_real_shell` is skipped. This repository contains no firmware and does not explain how to unpack it.
 
 ## Credits
 

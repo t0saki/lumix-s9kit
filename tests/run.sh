@@ -9,5 +9,5 @@ def walk(s):
     for t in s:
         if isinstance(t, unittest.TestSuite): yield from walk(t)
         else: print(t.id())
-list(walk(unittest.defaultTestLoader.loadTestsFromNames(["test_s9kit", "test_menu", "test_real_shell"])))
+list(walk(unittest.defaultTestLoader.loadTestsFromNames(["test_s9kit", "test_menu", "test_real_shell", "test_up", "test_card"])))
 P

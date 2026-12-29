@@ -3,5 +3,6 @@ state/
 .venv/
 .*.log
 *.bin
+!card/S9AUTO.BIN
 *.sqsh
 .DS_Store
