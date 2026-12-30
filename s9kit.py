@@ -22,9 +22,10 @@ VID, PID = 0x04DA, 0xFFFE
 LINE_MAX = 255                                       # camera shell line buffer
 NEVER = (0x10F810000, 0x10F916400)                   # calibration / settings mirror
 WRITABLE = [(0x11C336000, 0x11E5AA2D0),              # main program image
-            # exact spots the camera menu needs: rows, page pointers, two jumps, three menu items, one console table entry
-            (0x10F9F6000, 0x10F9F6038), (0x10FA127B0, 0x10FA127B8), (0x10FA127C0, 0x10FA127C8), (0x11E7E6C30, 0x11E7E6C38),
-            (0x11E7EB200, 0x11E7EB208), (0x11EA07350, 0x11EA07410), (0x11F60C2E0, 0x11F60C2E8)]
+            (0x11E5B6000, 0x11E676000),              # unused memory behind it: the video part from the SD card; no pack uses it
+            # exact spots the camera menu needs: rows, page pointers, two jumps, five menu items, one console table entry
+            (0x10F9F6000, 0x10F9F6058), (0x10FA127B0, 0x10FA127B8), (0x10FA127C0, 0x10FA127C8), (0x11E7E6C30, 0x11E7E6C38),
+            (0x11E7EB200, 0x11E7EB208), (0x11EA07350, 0x11EA07490), (0x11F60C2E0, 0x11F60C2E8)]
 ROW = re.compile(r"^([0-9A-F]{16}):([0-9A-F]{16}) ([0-9A-F]{16})$")
 PROMPT = r"\r\n(?:\x1b\[0m)?>"                         # the shell resets the text colour before each prompt
 ORDER = {"data": 0, "code": 1}
@@ -272,7 +273,7 @@ def rollback(c, touched):
 
 
 def do_load(c, ks, state_dir, say=tell):
-    identify(c, ks); todo = []
+    identify(c, ks); video_absent(c); todo = []
     if menu_present(c): raise Refuse("相机里已装上菜单（或有残留），单独的功能包不能同时装。请直接在菜单里切换，或先运行 restore menu")
     for k in ks:
         s = state(k, survey(c, k))
@@ -302,7 +303,7 @@ def do_load(c, ks, state_dir, say=tell):
 def do_restore(c, ks, say=tell):
     for r in [r for k in ks for r in rivals(k)]:      # they share sites, so they go back to stock together
         if r["id"] not in [k["id"] for k in ks]: ks = ks + [r]
-    identify(c, ks); plan = []
+    identify(c, ks); video_absent(c, "还原"); plan = []
     if menu_present(c): raise Refuse("相机里装的是菜单，请运行 restore menu")
     for k in ks:
         vals = survey(c, k)
@@ -336,6 +337,33 @@ HOLE = (0x11C337BA8, 0x11C339168)                    # zero-filled gap in the pr
 MENU_SCREENS, MOVED_TABLE = (0x1002, 0x1011, 0x1012), 0x10F9F6010
 
 
+# the video part comes from the SD card only. Bytes in the menu's state word: +4 gyro logging on, +5 3K 60p on, +6 loaded
+VIDEO_HOOKS = ((0x11CAABE30, 0xB0000014A9BB53F3), (0x11C43D3F0, 0xF942642890000001), (0x11EE2AEF0, 0xAA0003F3A9BC53F3))   # address, stock: once a second, 500 times a second, every frame
+VIDEO_HOOKS_60P = ((0x11C955A18, 0x97FFEF81910173E0), (0x11C95D9F8, 0x97FFCF89AA1303E0), (0x11C85CDF0, 0xF943170097FFFFBC))   # the settings copy (2), every frame
+VIDEO_BITS, VIDEO_STATES, VIDEO_CODE = 0xFFFFFF << 32, (0, *(1 << 48 | g << 32 | k << 40 for g in (0, 1) for k in (0, 1))), (0x11E5B6000, 0x11E5B9000)
+
+
+def video_state(c):
+    """(anything there, text). Hooks: a branch into the video part's memory instead of the first stock instruction, or of the stock `bl` in the word."""
+    def ours(a, stock, v):
+        s = next((s for s in (0, 32) if stock >> s + 26 & 63 == 37), None); op, s = (5, 0) if s is None else (37, s); i = v >> s & 0xFFFFFFFF
+        return not (v ^ stock) & ~(0xFFFFFFFF << s) and i >> 26 == op and VIDEO_CODE[0] <= a + s // 8 + ((i & 0x3FFFFFF ^ 1 << 25) - (1 << 25)) * 4 < VIDEO_CODE[1]
+    hooks = VIDEO_HOOKS + VIDEO_HOOKS_60P; vals = [c.read(a)[0] for a, _ in hooks]; got = [ours(a, o, v) for (a, o), v in zip(hooks, vals)]
+    bits = c.read(menu_pack()["state"])[0] & VIDEO_BITS
+    if any(v != o and not g for (_, o), v, g in zip(hooks, vals, got)): return any(got) or bool(bits), "有未知改动"
+    if not any(got) and not bits: return False, "未装"
+    if bits not in VIDEO_STATES[1:] or not (got[0] and all(got[3:])) or got[1] != got[2]: return True, "只装了一部分"
+    on = lambda n: "ON" if bits >> n & 1 else "OFF"
+    return True, "已装载" + (f"，陀螺仪记录 {on(32)}" if got[1] else "（内存检查版，不记录陀螺仪）") + f"，全画幅 3K 60p {on(40)}"
+
+
+def video_absent(c, what="装载"):
+    if video_state(c)[0]: raise Refuse(f"相机里装着视频部分（陀螺仪记录和全画幅 3K 60p），不能用数据线{what}。请先关机，取出 SD 卡，再取下电池静置 1 分钟以上")
+
+
+def video_status(c, say=tell): say(f"  {'video':<10}{video_state(c)[1]}  视频部分（只能从 SD 卡装载）")
+
+
 @functools.lru_cache(None)
 def menu_pack():
     k = json.loads((HERE / "packs" / "menu.json").read_text(encoding="utf-8"))
@@ -346,7 +374,7 @@ def menu_pack():
     for i in k["items"]: check_addr(i["addr"])
     bits = (0, 1); k["state"], k["arm"], k["save"] = y["state"], y["state"] + 8, y["state"] + 16
     # words that change while the menu is in use: address -> (stock, allowed values)
-    k["vars"] = {k["state"]: (0, {a | b << 8 | c << 16 for a in bits for b in bits for c in bits}),
+    k["vars"] = {k["state"]: (0, {a | b << 8 | c << 16 | v for a in bits for b in bits for c in bits for v in VIDEO_STATES}),
                  k["arm"]: (0, {0, 1, 0x100, 0x101}),  # byte 0: RAW depth in use, byte 1: rows may be put back after a power-on
                  # menu loaded from the SD card: byte 0: settings are saved to the card, 1: not saved yet, 2: a job is queued
                  k["save"]: (0, {a | b << 8 | c << 16 for a in bits for b in bits for c in bits}),
@@ -358,7 +386,9 @@ def menu_pack():
 def part(*groups): return [i for i in menu_pack()["items"] if i["group"] in groups]
 def reloaded(i): return i["group"] == "rows" or i["addr"] in (0x10FA127B0, 0x10FA127C0)   # the camera reloads these at power-on
 def peek(c, items): return survey(c, dict(items=items))
-def vars_off(c): return [a for a, (stock, _) in menu_pack()["vars"].items() if c.read(a)[0] != stock]
+def vars_off(c):
+    """The three bytes of the video part are no trace of the menu."""
+    k = menu_pack(); return [a for a, (stock, _) in k["vars"].items() if c.read(a)[0] & ~(VIDEO_BITS if a == k["state"] else 0) != stock]
 
 
 def menu_present(c):
@@ -430,6 +460,7 @@ def menu_state(c):
 def menu_load(c, state_dir, say=tell):
     k, y = menu_pack(), menu_pack()["sym"]; identify(c, [k]); s = menu_state(c)
     if s == "已装载": say("菜单：已经装过，跳过"); return
+    video_absent(c)
     for n in all_packs() if s != "只装了一部分" else ():
         if state(load_pack(n), survey(c, load_pack(n))) != "原厂": raise Refuse(f"{n} 已装上或有残留，不能和菜单同时装。先运行 restore")
     if s != "原厂": raise Refuse(f"菜单：{s}。先运行 restore；不行就{OFF_HINT}")
@@ -455,13 +486,13 @@ def menu_load(c, state_dir, say=tell):
         except FAULTS as f: raise Broken(f"装载中断（{str(e) or '用户取消'}），也没能撤销（{f}）")
         if isinstance(e, FAULTS): raise Link(f"装载中断（{str(e) or '用户取消'}）。已全部撤销，相机内存恢复原值")
         raise
-    say("菜单：已装载并逐处读回，三项都是原厂值。\n  位置：MENU → 照片 → 其他（照片）→ 最后一页，“自拍定时器”下面。")
+    say("菜单：已装载并逐处读回，各项都是原厂值。“陀螺仪记录”和“全画幅 3K 60p”要有 SD 卡上的视频部分才能打开。\n  位置：MENU → 照片 → 其他（照片）→ 最后一页，“自拍定时器”下面。")
     say(f"拔下 USB 再用。要恢复原厂，运行 restore，或{OFF_HINT}。")
 
 
 def menu_restore(c, say=tell, ks=()):
     """ks: single packs that will be restored next; an unknown value there must stop everything before the first write."""
-    identify(c, [menu_pack()])
+    identify(c, [menu_pack()]); video_absent(c, "还原")
     for x in ks:
         if state(x, survey(c, x)) == "有未知改动": raise Refuse(f"{x['id']}：有未知改动，不覆盖。请{OFF_HINT}")
     k = menu_pack(); y = k["sym"]; s = menu_state(c)
@@ -479,6 +510,7 @@ def menu_restore(c, say=tell, ks=()):
 
 
 def menu_status(c, say=tell):
+    """The rows of the photo part. The two others are in video_status, also when only the video part is there."""
     identify(c, [menu_pack()]); s = menu_state(c)
     if s == "已装载":
         v = c.read(menu_pack()["state"])[0]; on = lambda n: "ON" if v >> n & 1 else "OFF"
@@ -528,6 +560,7 @@ def main(argv=None):
             if a.cmd == "status":
                 do_status(c, ks)
                 if menu: menu_status(c)
+                video_status(c)
             elif a.cmd == "load": menu_load(c, a.state_dir) if menu else do_load(c, ks, a.state_dir)
             elif a.cmd == "restore":
                 if menu: menu_restore(c, ks=ks)

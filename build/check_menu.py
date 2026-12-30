@@ -5,6 +5,7 @@
 
 Switched off, everything must equal stock; switched on, it must equal the matching single pack. Switches are set
 through the real menu entry point. A picture still being processed must keep readout and stored size together.
+The two video rows must not change any photo result, and stay off until the video part has been loaded.
 """
 import json, struct
 from pathlib import Path
@@ -88,11 +89,26 @@ def tables():
     s, b, j, u = ram([]), ram(pairs("bracket")), ram(pairs("jpegfix")), ram(MENU)
     B, J = [bracketing(s), bracketing(b)], [jpeg(s), jpeg(j)]; assert B[0] != B[1] and J[0] != J[1]
     now = [0, 0]
-    for row, value in ((None, 0), (0x302, 1), (0x303, 1), (0x302, 0), (0x301, 1), (0x303, 0), (0x303, 7), (0x304, 1), (0x012, 1)):
+    for row, value in ((None, 0), (0x302, 1), (0x303, 1), (0x302, 0), (0x301, 1), (0x303, 0), (0x303, 7), (0x306, 1), (0x012, 1)):
         if row: choose(u, row, value)
         if row in (0x302, 0x303) and value < 2: now[row - 0x302] = value
         assert bracketing(u) == B[now[0]] and jpeg(u) == J[now[1]], (row, value)
     print("bracketing and JPEG tables: off = stock, on = bracket / jpegfix; foreign rows and values ignored")
 
 
-raw(); pending(); tables(); print("OK")
+def video():
+    want = [ram([]), ram(MENU)]                       # photo rows: all off, all on
+    for row in (0x301, 0x302, 0x303): choose(want[1], row, 1)
+    see = lambda u: ([shot(u, m) for m in MODES], bracketing(u), jpeg(u)); want = [see(u) for u in want]; assert all(a != b for a, b in zip(*want))
+    for photo in (0, 1):
+        u = ram(MENU)
+        for row in (0x301, 0x302, 0x303): choose(u, row, photo)
+        for row in (0x304, 0x305): choose(u, row, 1)
+        assert bytes(u.mem_read(STATE, 8)) == bytes([photo] * 3 + [0] * 5)                              # not loaded: refused
+        u.mem_write(STATE + 6, b"\1")
+        for gyro, k60 in ((1, 0), (1, 1), (0, 1), (0, 0)):
+            choose(u, 0x304, gyro); choose(u, 0x305, k60); assert bytes(u.mem_read(STATE, 8)) == bytes([photo] * 3 + [0, gyro, k60, 1, 0]); assert see(u) == want[photo], (photo, gyro, k60)
+    print("gyro log and 3K 60p rows: refused without the video part, no effect on photos")
+
+
+raw(); pending(); tables(); video(); print("OK")

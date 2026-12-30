@@ -10,6 +10,7 @@ from mock_camera import MockCamera
 K = s9.menu_pack(); Y = K["sym"]; SINGLES = [s9.load_pack(n) for n in s9.all_packs()]
 STOCK = {i["addr"]: i["old"] for k in (*SINGLES, K) for i in k["items"]} | dict(K["anchors"]) | {a: v[0] for a, v in K["vars"].items()} | {s9.SLOT: s9.PMU_OFF}
 NEW = STOCK | {i["addr"]: i["new"] for i in K["items"]} | {K["arm"]: 0x100}
+VIDEO = {f"{g}{k}": 1 << 48 | g << 32 | k << 40 for g in (0, 1) for k in (0, 1)}     # state bytes while the video part is loaded: gyro log, 3K 60p
 ALL_ON = NEW | {K["state"]: 0x010101, K["arm"]: 0x101, K["save"]: 1} | {a: next(v for v in ok if v != stock) for a, (stock, ok) in list(K["vars"].items())[3:]}
 CODE, HOOKS, ROWS = ({i["addr"]: i for i in s9.part(g)} for g in ("code", "hook", "rows")); quiet = lambda *_: None
 
@@ -114,8 +115,8 @@ class Menu(unittest.TestCase):
         self.assertTrue(all(c.mem[a] == i["new"] for a, i in CODE.items()))       # code stays while a jump may be cached
 
     def test_after_power_on(self):
-        """The camera reloads nine words at power-on; until its menu is opened they are stock again."""
-        m = ALL_ON | {i["addr"]: i["old"] for i in K["items"] if s9.reloaded(i)}; self.assertEqual(sum(map(s9.reloaded, K["items"])), 9)
+        """The camera reloads 13 words at power-on; until its menu is opened they are stock again."""
+        m = ALL_ON | {i["addr"]: i["old"] for i in K["items"] if s9.reloaded(i)}; self.assertEqual(sum(map(s9.reloaded, K["items"])), 13)
         c = Direct(m); self.assertIn("RAW 位深 14bit", self.said(s9.menu_status, c)); self.load(c); self.assertEqual(c.ev, [])
         s9.menu_restore(c, quiet); self.assertEqual(c.mem, STOCK)
 
@@ -135,12 +136,21 @@ class Menu(unittest.TestCase):
             m = STOCK | {i["addr"]: i["new"] for i in k["items"]}; c = Direct(m); s9.menu_restore(c, quiet); self.assertEqual(c.ev, []); self.assertEqual(c.mem, m)
 
     def test_refusals(self):
-        for name, poke in dict(code={Y["commit"] & ~7: 1}, gap={0x11C339160: 1}, state={K["state"]: 7}, pointer={0x11D33A858: 0x11E500000}, slot={s9.SLOT: 1},
+        for name, poke in dict(code={Y["commit"] & ~7: 1}, gap={0x11C339160: 1}, state={K["state"]: 7}, video_on_but_not_loaded={K["state"]: 1 << 32}, pointer={0x11D33A858: 0x11E500000}, slot={s9.SLOT: 1},
                                menu_open={s9.SCREEN: 0x10020025}, table={s9.OPEN_TABLE: 0x10F9F6010}, picture={s9.PICTURES + 8: 0x100}, anchor={0x11C400000: 1}).items():
             with self.subTest(name): c = Direct(STOCK | poke); self.refused(c, self.load, c)
         for i in s9.part("data", "hook", "rows"): c = Direct(STOCK | {i["addr"]: 0x1234}); self.refused(c, self.load, c)
         for poke in ({s9.SCREEN: 0x10020025}, {s9.PICTURES: 1}, {next(iter(HOOKS)): 0x1234}, {K["state"]: 7}, {s9.SLOT: 1}, {Y["commit"] & ~7: 0}):
             c = Direct(ALL_ON | poke); self.refused(c, s9.menu_restore, c, quiet)
+
+    def test_video_part(self):
+        """Loaded from the card only: the menu cannot be taken out under it. Its two settings are in the line of video_status, once."""
+        for n, v in VIDEO.items():
+            c = Direct(ALL_ON | {K["state"]: 0x010001 | v}); t = self.said(s9.menu_status, c)
+            self.assertIn("RAW 位深 14bit，大步长包围 OFF，JPEG 画质修正 ON", t); self.assertNotIn("陀螺仪", t); self.assertNotIn("60p", t)
+            self.assertIn("SD 卡", self.refused(c, s9.menu_restore, c, quiet)); self.refused(c, s9.do_load, c, SINGLES[:1], "", quiet)
+        for v in (1 << 32, 1 << 40, 3 << 48, 1 << 24, 1 << 48 | 2 << 32, 1 << 48 | 2 << 40, 1 << 56):
+            c = Direct(ALL_ON | {K["state"]: v}); self.assertIn("未知改动", self.said(s9.menu_status, c)); self.refused(c, s9.menu_restore, c, quiet)
 
     def test_restore_waits_for_a_save_to_the_card(self):
         c = Direct(ALL_ON | {K["save"]: 0x10101}); n = []; read = c.read

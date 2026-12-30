@@ -1,13 +1,17 @@
 // Copyright (c) 2026 lumix-s9kit contributors
 // SPDX-License-Identifier: MIT
-// Three rows in the camera's own photo menu. build_menu.py fills in the upper-case placeholders and assembles this file.
+// Five rows in the camera's own photo menu. build_menu.py fills in the upper-case placeholders and assembles this file.
 // Switching a feature = one byte store plus at most two 8-byte pointer stores; the stock tables are never edited.
+// Rows 4 and 5 (gyro log, 3K 60p) only set a byte for the video part from the SD card; they stay off until it is loaded.
+// state: + 0 RAW, + 1 bracketing, + 2 JPEG, + 4 gyro, + 5 60p, + 6 video part loaded, + 8 RAW in use, + 9 rows may be put back.
     .equ UIROW, 0x116527a22          // +0 current row id, +2 selected option value
     .equ FIRST, 0x301
-    .equ NROW, 3
+    .equ NROW, 5
     .equ WRITE_FILE, 0x11CB245C0     // stock: (name, buffer, bytes) -> bytes written; creates or replaces the file
+    .equ CARD_READ, 0x11CB246A0      // stock: (name, buffer, max) -> bytes read
     .equ POST_JOB, 0x11CBE9810       // stock: (function, argument, callback or 0, pointer to 0) -> 0 = queued for a worker task
     .equ DELAY, 0x11C337B9C          // stock: (milliseconds)
+    .equ LOADED, 6
     .equ SAVE, 16                    // state + 16: saving on (set by the SD card loader only), + 17: not saved yet, + 18: job queued
     .equ REFS, 0x116832950           // stock: use count of every picture record, ids 0-0xff
     .macro BUSY p,e,t,u              // flags ne if any still picture record is in use; clobbers the four registers
@@ -19,6 +23,10 @@
     cmp \p, \e
     b.lo 9b
     cmp \u, #0
+    .endm
+    .macro PLACE r                   // row 0.. -> its state byte: rows 3 and 4 are at + 4 and + 5. Flags lo: a photo row
+    cmp \r, #3
+    cinc \r, \r, hs
     .endm
     .text
     .balign 64
@@ -50,7 +58,11 @@ commit:
     BUSY x13, x14, x15, x16          // a picture is still being processed: keep the old value
     b.ne 1f
     adr x13, state
-    ldrb w15, [x13, w11, uxtw]
+    PLACE w11
+    b.lo 6f
+    ldrb w14, [x13, #LOADED]
+    cbz w14, 1f                      // no video part: stay off
+6:  ldrb w15, [x13, w11, uxtw]
     strb w12, [x13, w11, uxtw]
     eor w15, w15, w12                // not 0: changed
     adr x14, ptrs                    // apply rows 1.. : {row, site, off, on}
@@ -97,27 +109,60 @@ commit:
     ldp x6, x7, [sp, #0x40]
     ldp x29, x30, [sp], #0x60
 1:  b X_c60e3c0
-// --- job in a stock worker task: A:\S9KIT.CFG = "S9KC", the state bytes, the same inverted, 0
+// --- job in a stock worker task: A:\S9KIT.CFG = "S9KC", state + 0..3, the same inverted, state + 4..5, the same inverted.
+// Without the video part the last 4 bytes stay as they are in the file, or 0 if they are not valid. No file and a failed
+// look can give the same error: only the third one in a row counts as no file.
 saver:
-    stp x29, x30, [sp, #-0x30]!
+    stp x29, x30, [sp, #-0x50]!
     stp x19, x20, [sp, #0x10]
+    str x21, [sp, #0x20]
     adr x19, state
+    mov w21, #0                      // the last 4 bytes; 0 = not known, a valid value is never 0
     mov w20, #6                      // no card, a locked or a full one: give up soon, the setting itself stays
 1:  strb wzr, [x19, #SAVE+1]
     dmb ish
-    ldr w9, =0x434B3953
+    ldr w9, [x19, #4]                // both settings and LOADED in one load: the video part may come or go at any time
+    tbnz w9, #8*(LOADED-4), 6f
+    cbnz w21, 7f                     // read once: a write that failed may have cut the file
+    adr x0, cfg
+    add x1, sp, #0x30
+    mov w2, #0x20
+    ldr x16, =CARD_READ
+    blr x16
+    tbnz w0, #31, 8f
+    cmp w0, #16
+    b.ne 7f
+    ldr w9, [sp, #0x30]
+    ldr w10, =0x434B3953
+    ldr w11, [sp, #0x3c]
+    cmp w9, w10
+    b.ne 7f
+    mvn w9, w11, lsr #16
+    eor w9, w9, w11
+    and w10, w11, #0xfefefefe
+    orr w9, w9, w10
+    tst w9, #0xffff
+    csel w21, w11, wzr, eq
+    b 7f
+8:  cmp w20, #4                      // an error: two of the six tries go into looking again
+    b.hi 9f
+    b 7f
+6:  and w21, w9, #0xffff
+    mvn w9, w21
+    bfi w21, w9, #16, #16
+7:  ldr w9, =0x434B3953              // "S9KC"
     ldr w10, [x19]
     mvn w11, w10
-    stp w9, w10, [sp, #0x20]
-    stp w11, wzr, [sp, #0x28]
+    stp w9, w10, [sp, #0x30]
+    stp w11, w21, [sp, #0x38]
     adr x0, cfg
-    add x1, sp, #0x20
+    add x1, sp, #0x30
     mov w2, #16
     ldr x16, =WRITE_FILE
     blr x16
     cmp w0, #16
     b.eq 2f
-    mov w9, #1
+9:  mov w9, #1
     strb w9, [x19, #SAVE+1]
     subs w20, w20, #1
     b.eq 3f
@@ -141,7 +186,8 @@ saver:
     b 1b
 5:  mov w0, #0
     ldp x19, x20, [sp, #0x10]
-    ldp x29, x30, [sp], #0x30
+    ldr x21, [sp, #0x20]
+    ldp x29, x30, [sp], #0x50
     ret
 cfg: .asciz "A:\\S9KIT.CFG"
     .balign 4
@@ -180,6 +226,7 @@ open:                                // replaces mov w0,#0 at 0x11c58e9ec
     mov w0, #0
     cmp w11, #NROW-1
     b.hi 1f
+    PLACE w11
     adr x13, state
     ldrb w0, [x13, w11, uxtw]
 1:  ret
@@ -188,6 +235,7 @@ value:                               // replaces mov w1,#0xffff at 0x11e7e6c30; 
     mov w0, #0xffff
     cmp w1, #NROW-1
     b.hi 1f
+    PLACE w1
     adr x2, state
     ldrb w0, [x2, w1, uxtw]
 1:  ret
@@ -264,8 +312,8 @@ heal: THEAL
 brk: TBRK
 luma: TLUM
 chroma: TCHR
-txt_en: .quad e0,e1,e2,e3,e4,e5
-txt_zh: .quad z0,z1,z2,z3,z4,z5
+txt_en: .quad e0,e1,e2,e3,e4,e5,e6,e7,e8,e9
+txt_zh: .quad z0,z1,z2,z3,z4,z5,z6,z7,z8,z9
 STRINGS
     .balign 8
 bend:

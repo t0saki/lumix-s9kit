@@ -1,0 +1,51 @@
+{
+ "about": [
+  "Timing of the video modes the gyro logger writes a JSONL for. The only place for these values: camera code, tools/measure_timing.py and tools/fix_jsonl.py all read them here.",
+  "jsonl: false = the camera writes no JSONL in this mode.",
+  "status: measured = from camera clips; in sync by eye = checked in Gyroflow only; estimated = calculated, never compared with a clip.",
+  "lead_us: centre of frame 1 (middle row, middle of its exposure) to the first frame signal. readout_us: first to last row of the picture. crop: x, y, width, height in sensor pixels. uncertainty_us: how far off readout and lead may be.",
+  "readout_us also tells which values a clip was recorded with, so two sets of one mode never share it if anything else differs. Old sets move to 'earlier' and stay there: tools/fix_jsonl.py needs them. measure_timing.py --write does both. Never change values here by hand: older clips would silently keep the wrong times. A readout never ends in 9 us: that marks a JSONL with values given to fix_jsonl.py by hand."
+ ],
+ "profiles": [
+  {
+   "name": "6K 29.97p", "quality": "0x138", "needs_60p": false, "jsonl": true, "fps": [30000, 1001], "frame": [5952, 3968],
+   "status": "measured",
+   "readout_us": 25000, "lead_us": 17500, "ibis_shift_us": 11000, "crop": [0, 0, 5952, 3968],
+   "uncertainty_us": {"readout": 400, "lead": 1000},
+   "source": "wlxz-v/lumix-s9-mod, experimental_gyro_untested: readout measured as 24.6-24.9 ms and used as 25; lead 17.5 ms; 18 mm lens, one camera. The uncertainty is our estimate.",
+   "earlier": []
+  },
+  {
+   "name": "6K 23.98p", "quality": "0x13A", "needs_60p": false, "jsonl": true, "fps": [24000, 1001], "frame": [5952, 3968],
+   "status": "in sync by eye",
+   "readout_us": 25000, "lead_us": 17500, "ibis_shift_us": 11000, "crop": [0, 0, 5952, 3968],
+   "uncertainty_us": {"readout": 500, "lead": 1500},
+   "source": "The same repository: values of 29.97p, two clips in sync in Gyroflow by eye. The firmware uses the same row time for both rates (616 clocks at 96 MHz).",
+   "earlier": []
+  },
+  {
+   "name": "6K 25p", "quality": "0x139", "needs_60p": false, "jsonl": true, "fps": [25, 1], "frame": [5952, 3968],
+   "status": "estimated",
+   "readout_us": 25100, "lead_us": 17700, "ibis_shift_us": 11000, "crop": [0, 0, 5952, 3968],
+   "uncertainty_us": {"readout": 700, "lead": 1500},
+   "source": "Calculated. Same sensor mode as 29.97p, rows 625/616 as long (firmware timing table): 24.75 ms x 625/616 = 25.1. Lead: 17.5 ms plus 0.19 for half the rows of the longer scan.",
+   "earlier": []
+  },
+  {
+   "name": "6K 24.00p", "quality": "0x13B", "needs_60p": false, "jsonl": true, "fps": [24, 1], "frame": [5952, 3968],
+   "status": "estimated",
+   "readout_us": 25100, "lead_us": 17700, "ibis_shift_us": 11000, "crop": [0, 0, 5952, 3968],
+   "uncertainty_us": {"readout": 700, "lead": 1500},
+   "source": "Calculated as for 25p: the firmware uses the same row time for both (625 clocks at 96 MHz).",
+   "earlier": []
+  },
+  {
+   "name": "3K 59.94p", "quality": "0x0B5", "needs_60p": true, "jsonl": true, "fps": [60000, 1001], "frame": [2976, 1984],
+   "status": "estimated",
+   "readout_us": 12400, "lead_us": 11000, "ibis_shift_us": 11000, "crop": [0, 0, 5952, 3968],
+   "uncertainty_us": {"readout": 400, "lead": 7000},
+   "source": "Calculated. Readout: 1984 rows (pairs) at the row time of 6K 29.97p (616 clocks at 96 MHz) would be 12.7 ms; the 6K measurement is 2-3 % below the same sum, so 12.4. Lead: 6K 29.97p and 4K 23.98p have the same 17.5 ms with the same scan but different frame lengths, so the signal follows the scan and not the frame. If it follows its end, the lead here is 17.5 ms less half the difference of the two scans (6.5 ms) = 11.0. If it follows its start: 24.0 ms, or 7.3 if it is the signal of the frame before. Not decided; whole frames of 16.7 ms may be added. Crop: from the patch; a comparison of one 50p clip gave 2.1 % unequal scale.",
+   "earlier": []
+  }
+ ]
+}

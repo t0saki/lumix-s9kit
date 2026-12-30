@@ -7,7 +7,14 @@
 //            blob, then records {address, old, new, flags}. Flags: 1 = only look, before writing; 2 = sync caches first;
 //            4, with 1: old = length and new = FNV-1a of a stock table; 8: the three on/off bytes, taken from S9KIT.CFG if
 //            that is valid; 16: only if on/off byte (flags >> 8) is 1, else the old value stays.
-// S9KIT.CFG, written by the menu: "S9KC", on/off bytes, the same inverted, 0.
+// S9KIT.CFG, written by the menu: "S9KC", on/off bytes, the same inverted, then gyro, 60p and these two inverted. The last four
+//            are only for the video part (video_start.S); here they do not count.
+// Then, whatever became of the menu, the video part: A:\S9KVID.DAT is read straight into the logger's own memory, checked, and
+// its start routine called (video_start.S). Needs stock hook words and unused memory; else nothing is written.
+// S9KVID.DAT: "S9KV", bytes behind the header, their FNV-1a, firmware, offset of the start routine, of the blob, blob bytes,
+//             flags | start routine | words to check | blob.
+// Returns w0 = result of the menu, w1 = result of the video part: 0 = loaded, 2 = a hook word is not stock, 3 = the memory
+// is in use, 4 = no or a bad file, 5-7 from the start routine.
     .equ CARD_READ, 0x11CB246A0       // stock: (name, buffer, max) -> bytes read
     .equ ALLOC, 0x11CA5EEE0
     .equ FREE, 0x11CA5EF00
@@ -19,6 +26,14 @@
     .equ ARM, 0x11C339109             // 1 = the menu may put its own rows back
     .equ SIZE, 0x1800
     .equ TRIES, 200                   // x 50 ms
+    .equ SCHED, 0x11CAABE30           // hook words of the video part
+    .equ LIVE, 0x11C43D3F0
+    .equ FRAME, 0x11EE2AEF0           // in P09, may not be loaded yet
+    .equ MEM, 0x11E5B6000             // memory of the logger: blob,
+    .equ VFILE, 0x11E5B9000           // the file, later its text buffer,
+    .equ MARK, 0x11E5C0FF0            // our mark,
+    .equ MEM_END, 0x11E676000         // samples up to here
+    .equ VSIZE, 0x4000
     .macro CALL f
     ldr x16, =\f
     blr x16
@@ -32,6 +47,7 @@ entry:
     stp x23, x24, [sp, #0x30]
     stp x25, x26, [sp, #0x40]
     stp x27, x28, [sp, #0x50]
+    mov w27, #1                      // the same for the video part
     mov w28, #1                      // result: 0 = menu loaded, else the step that stopped
     cmp w0, #2
     b.ne out
@@ -39,7 +55,7 @@ entry:
     mov w28, #3
     mov w0, #SIZE + 0x40
     CALL ALLOC
-    cbz x0, out
+    cbz x0, video
     mov x19, x0
 // --- read and check the file
     mov w28, #4
@@ -71,31 +87,38 @@ entry:
     add x25, x24, x22, lsl #5        // end of the records
     cmp x25, x7
     b.ne free
-// --- settings the menu saved last time, else the ones in the file
-    adr x0, cfg
+// --- settings the menu saved last time, else the ones in the file. No file, a damaged one and a look that failed for a moment
+//     can give the same error, and the next change in the menu would save the defaults: look three times, 100 ms apart
+    mov w26, #-1                     // no saved settings
+    mov w27, #3
+6:  adr x0, cfg
     add x1, x19, #0x1000
     add x1, x1, #SIZE - 0x1000
     mov w2, #0x20
     CALL CARD_READ
-    mov w28, #4
-    mov w26, #-1                     // no saved settings
     cmp w0, #16
-    b.ne 1f
+    b.ne 7f
     add x1, x19, #0x1000
     add x1, x1, #SIZE - 0x1000
     ldp w2, w3, [x1]
     ldr w4, [x1, #8]
     ldr w5, =0x434B3953              // "S9KC"
     cmp w2, w5
-    b.ne 1f
+    b.ne 7f
     mvn w4, w4
     cmp w3, w4
-    b.ne 1f
+    b.ne 7f
     tst w3, #0xfefefefe
-    b.ne 1f
+    b.ne 7f
     lsr w4, w3, #24
-    cbnz w4, 1f
+    cbnz w4, 7f
     mov w26, w3
+    b 1f
+7:  subs w27, w27, #1
+    b.eq 1f
+    mov w0, #100
+    CALL DELAY
+    b 6b
 1:  mov x1, x24
 2:  ldr w5, [x1, #0x18]
     tbz w5, #3, 3f
@@ -254,8 +277,101 @@ undo:
 free:
     mov x0, x19
     CALL FREE
+// ---- the video part
+video:
+    mov w27, #2
+    ldr x1, =SCHED                   // not stock: already loaded, or something else is there
+    ldr x1, [x1]
+    ldr x2, =0xB0000014A9BB53F3
+    cmp x1, x2
+    b.ne out
+    ldr x1, =LIVE
+    ldr x1, [x1]
+    ldr x2, =0xF942642890000001
+    cmp x1, x2
+    b.ne out
+    ldr x1, =FRAME                   // here only a branch of ours stops it, the start routine waits for the stock word
+    ldr w2, [x1]
+    ldr x19, =MEM
+    lsr w3, w2, #26
+    cmp w3, #5
+    b.ne 1f
+    sbfiz x2, x2, #2, #26
+    add x2, x1, x2
+    sub x2, x2, x19
+    cmp x2, #VSIZE
+    b.lo out
+// the memory must be power-up noise, nearly all ones: no word with 16 or more zero bits. Our mark means that all this is left
+// over from us after a short power loss.
+1:  mov w27, #3
+    ldr x20, =MARK
+    ldr w21, =0x564B3953             // "S9KV"
+    ldr w1, [x20]
+    cmp w1, w21
+    b.eq 4f
+    mov x1, x19
+    ldr x2, =MEM_END
+    mov x5, #0x0101010101010101
+2:  ldr x3, [x1], #8
+    mvn x3, x3
+    cbz x3, 3f
+    lsr x4, x3, #1
+    and x4, x4, #0x5555555555555555
+    sub x3, x3, x4
+    and x4, x3, #0x3333333333333333
+    lsr x3, x3, #2
+    and x3, x3, #0x3333333333333333
+    add x3, x3, x4
+    add x3, x3, x3, lsr #4
+    and x3, x3, #0x0f0f0f0f0f0f0f0f
+    mul x3, x3, x5
+    lsr x3, x3, #56
+    cmp w3, #16
+    b.hs out
+3:  cmp x1, x2
+    b.lo 2b
+    orr x1, x21, #0x100000000        // version 1. From here on the memory is ours
+    str x1, [x20]
+4:  mov w27, #4
+    ldr x19, =VFILE
+    adr x0, vname
+    mov x1, x19
+    mov w2, #VSIZE
+    CALL CARD_READ
+    cmp w0, #0x20
+    b.le out
+    ldp w1, w2, [x19]
+    ldp w3, w4, [x19, #8]
+    cmp w1, w21
+    b.ne out
+    cmp w4, #0x210
+    b.ne out
+    add w5, w2, #0x20
+    cmp w0, w5
+    b.ne out
+    add x6, x19, #0x20
+    add x7, x6, w2, uxtw
+    bl hash
+    cmp w8, w3
+    b.ne out
+    dc cvac, x20
+    mov x1, x19
+5:  dc cvac, x1
+    add x1, x1, #64
+    cmp x1, x7
+    b.lo 5b
+    dsb sy
+    ic ialluis
+    dsb ish
+    isb
+    ldr w1, [x19, #0x10]
+    add x1, x19, w1, uxtw
+    mov x0, x19
+    blr x1
+    mov w27, w0
 out:
     mov w0, w28
+    mov w1, w27
     ldp x19, x20, [sp, #0x10]
     ldp x21, x22, [sp, #0x20]
     ldp x23, x24, [sp, #0x30]
@@ -295,5 +411,6 @@ sync:
     ret
 name: .asciz "A:\\S9KIT.DAT"
 cfg: .asciz "A:\\S9KIT.CFG"
+vname: .asciz "A:\\S9KVID.DAT"
     .balign 8
     .ltorg
